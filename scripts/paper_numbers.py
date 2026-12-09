@@ -1,0 +1,363 @@
+"""Register of the result numbers quoted in the paper: each with the stored result it comes from, the stored value,
+and whether the value rounds to the number as printed. Values are read from results/; nothing is recomputed from
+the tensors. The four tables are checked by regenerating them with write_tables.py and comparing.
+Usage: python scripts/paper_numbers.py [--tex paper/Fisher_Rao_HRTF_Evaluation.tex] [--out results/paper_numbers.csv]
+Output: the register as CSV; rows that fail are printed.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import csv
+import json
+import re
+import sys
+import tempfile
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+EV = ROOT / "results" / "evaluation"
+AN = EV / "analysis"
+SH, MCA, NN, BARY = "SUpDEq_SH", "SUpDEq_MCA", "SUpDEq_NN_MCA_6dB", "SUpDEq_Bary_MCA_6dB"
+METRIC = {"AIRM": "meanAIRM", "LSD": "LSDdB_16k", "ILD": "ILDErrorDb_16k", "lateral": "relativeLateralRMSErrorDeg",
+          "polar": "relativeLocalPolarRMSErrorDeg", "quadrant": "relativeQuadrantErrorPercentagePoints"}
+
+
+def csv_(name):
+    return pd.read_csv(AN / name)
+
+
+def entries():
+    """(location, text in the paper, printed value, stored value, source)."""
+    E = []
+    add = lambda loc, text, printed, value, src: E.append((loc, text, printed, float(value), src))
+
+    rows = pd.read_csv(EV / "full_evaluation_summary.csv")
+    done = rows[rows.status == "completed"]
+    cell = csv_("cell_summary.csv").set_index(["method", "N"])
+    signed = csv_("signed_scale.csv").set_index(["method", "N"])
+    dec = csv_("airm_decomposition.csv").set_index(["method", "N"])
+    thr = csv_("thresholds_summary.csv")
+    order = csv_("thresholds_by_order.csv").set_index(["sigma_mon", "sh_order"])
+    corr = csv_("correlations.csv").set_index("metric")
+    tm = csv_("template_matched_summary.csv").set_index(["method", "N"])
+    rough = csv_("cue_fields/roughness_summary.csv").set_index(["cue", "axis"])
+    energy = csv_("cue_fields/sparse_fit_energy.csv")
+    bound = csv_("boundary_sensitivity_cells.csv").dropna(subset=["airm_all"])
+    pge = json.loads((ROOT / "results" / "pge_calibration" / "pge_population_fits.summary.json").read_text())
+
+    def c(m, n, col):
+        return cell.loc[(m, n), col]
+
+    def worse(n, a, b, metric):
+        """Percentage of subjects for whom method a has the larger value of the metric than method b."""
+        x = done[done.retainedDirections == n].pivot(index="subjectId", columns="method", values=METRIC[metric])
+        return 100 * float(np.mean(x[a] > x[b]))
+
+    # evaluation coverage (full_evaluation_summary.csv)
+    add("V-A", "Of the 984 subject", "984", len(rows), "full_evaluation_summary.csv, rows")
+    add("V-A", "(41 subjects, four retention levels", "41", rows.subjectId.nunique(), "the same, subjects")
+    add("V-A", "164 are not applicable", "164", (rows.status == "not_applicable").sum(), "the same, status not_applicable")
+    add("V-A", "The remaining 820, across 20 method", "820", len(done), "the same, status completed")
+    add("V-A", "The remaining 820, across 20 method", "20", done.groupby(["method", "retainedDirections"]).ngroups,
+        "the same, method x N cells with completed rows")
+    add("V-A", "none contained non-finite", "0", done.nonFiniteDirections.sum(), "the same, nonFiniteDirections summed")
+
+    # mean AIRM (cell_summary.csv)
+    t = "(0.55, 0.66, and 0.68), followed in each case by FSP-AE (0.67, 0.89, and 0.96)"
+    for m, vals in (("RANF", ("0.55", "0.66", "0.68")), ("FSP_AE", ("0.67", "0.89", "0.96"))):
+        for n, p in zip((19, 5, 3), vals):
+            add("V-B", t, p, c(m, n, "meanAIRM"), f"cell_summary.csv meanAIRM, {m} N={n}")
+    for m, p in ((NN, "0.476"), ("FSP_AE", "0.476"), ("RANF", "0.477")):
+        add("V-B", "effectively tied (0.476, 0.476, and 0.477)", p, c(m, 100, "meanAIRM"), f"cell_summary.csv meanAIRM, {m} N=100")
+    add("V-B", "SUpDEq-Bary-MCA follows at 0.58", "0.58", c(BARY, 100, "meanAIRM"), "cell_summary.csv meanAIRM, Bary N=100")
+    add("V-B", "mean AIRM values of 6.6 and 7.6", "6.6", c(SH, 3, "meanAIRM"), "cell_summary.csv meanAIRM, SH N=3")
+    add("V-B", "mean AIRM values of 6.6 and 7.6", "7.6", c(MCA, 3, "meanAIRM"), "cell_summary.csv meanAIRM, MCA N=3")
+    add("V-B", "median pointwise discrepancy is 6.3 and 7.2", "6.3", c(SH, 3, "medianDirectionAIRM"), "cell_summary.csv medianDirectionAIRM, SH N=3")
+    add("V-B", "median pointwise discrepancy is 6.3 and 7.2", "7.2", c(MCA, 3, "medianDirectionAIRM"), "cell_summary.csv medianDirectionAIRM, MCA N=3")
+    for m in (SH, MCA):
+        add("V-B", "only 2.9\\% of directions are near-singular", "2.9", 100 * c(m, 3, "nearFloorProportion"),
+            f"cell_summary.csv nearFloorProportion, {m} N=3")
+    others = cell.drop(index=[(SH, 3), (MCA, 3)]).nearFloorProportion.dropna()
+    add("V-B", "No other condition contains near-singular directions", "0", others.max(), "cell_summary.csv nearFloorProportion, max over other cells")
+
+    # tensor components (cell_summary.csv, signed_scale.csv, airm_decomposition.csv)
+    smooth = cell.loc[["RANF", "FSP_AE", NN, BARY]].orientationDeg.dropna()
+    add("V-B", "orientation errors of 7--14", "7", smooth.min(), "cell_summary.csv orientationDeg, min over RANF, FSP-AE, Natural, Bary")
+    add("V-B", "orientation errors of 7--14", "14", smooth.max(), "the same, max")
+    shb = cell.loc[[(m, n) for m in (SH, MCA) for n in (100, 19, 5)]].orientationDeg
+    add("V-B", "rotate the principal axes by 16--22", "16", shb.min(), "cell_summary.csv orientationDeg, SH and MCA at N>=5, min")
+    add("V-B", "rotate the principal axes by 16--22", "22", shb.max(), "the same, max")
+    add("V-B", "from \\(-0.24\\) at \\(N=100\\)", "-0.24", signed.loc[("FSP_AE", 100), "signedLogDet"], "signed_scale.csv, FSP-AE N=100")
+    add("V-B", "to \\(-0.93\\) at \\(N=3\\)", "-0.93", signed.loc[("FSP_AE", 3), "signedLogDet"], "signed_scale.csv, FSP-AE N=3")
+    add("V-B", "\\(e^{0.93/2}\\approx1.6\\)", "1.6", np.exp(-signed.loc[("FSP_AE", 3), "signedLogDet"] / 2), "exp(-signedLogDet/2), FSP-AE N=3")
+    gain = signed.loc[[(m, n) for m in (SH, MCA) for n in (100, 19)]].fracMoreInfo
+    add("V-B", "increase the Fisher information at 72--85\\% of directions", "72", 100 * gain.min(), "signed_scale.csv fracMoreInfo, SH and MCA at N=100, 19, min")
+    add("V-B", "increase the Fisher information at 72--85\\% of directions", "85", 100 * gain.max(), "the same, max")
+    shape19 = 1 - dec.xs(19, level="N").scaleShare
+    add("V-B", "at \\(N=19\\) (54--71\\%)", "54", 100 * shape19.min(), "airm_decomposition.csv 1 - scaleShare at N=19, min")
+    add("V-B", "at \\(N=19\\) (54--71\\%)", "71", 100 * shape19.max(), "the same, max")
+
+    # robustness (sensitivity_rankings.csv)
+    s = csv_("sensitivity_rankings.csv")
+    add("V-C", "to 2.62~dB (the value estimated", "2.62", pge["sigma_spectral_db"]["median"], "pge_population_fits.summary.json median")
+    for n in (19, 5, 3):
+        add("V-C", "left the complete ranking unchanged", "1", s[s.N == n].ranking.nunique(), f"sensitivity_rankings.csv, distinct rankings at N={n}")
+    lead = s[s.N == 100].set_index("variant")[[f"mean_{m}" for m in ("RANF", "FSP_AE", NN)]]
+    add("V-C", "the three leading methods remain within 0.1", "0.1", (lead.max(axis=1) - lead.min(axis=1)).max(),
+        "sensitivity_rankings.csv N=100, largest spread of RANF, FSP-AE, Natural over settings (below 0.1)")
+
+    # signal and observer metrics (cell_summary.csv)
+    ranf_lsd = cell.loc["RANF"].LSD
+    add("V-D", "(2.8--4.2~dB over 20~Hz--16~kHz)", "2.8", ranf_lsd.min(), "cell_summary.csv LSD, RANF, min over N")
+    add("V-D", "(2.8--4.2~dB over 20~Hz--16~kHz)", "4.2", ranf_lsd.max(), "the same, max")
+    add("V-D", "increases only from 3.9 to 4.9~dB", "3.9", c("FSP_AE", 100, "LSD"), "cell_summary.csv LSD, FSP-AE N=100")
+    add("V-D", "increases only from 3.9 to 4.9~dB", "4.9", c("FSP_AE", 3, "LSD"), "cell_summary.csv LSD, FSP-AE N=3")
+    rp = cell.loc["RANF"]["Relative local polar RMS"]
+    add("V-D", "at every retention level (0.9--3.6", "0.9", rp.min(), "cell_summary.csv local polar, RANF, min")
+    add("V-D", "at every retention level (0.9--3.6", "3.6", rp.max(), "the same, max")
+    shp = cell.loc[[(SH, n) for n in (100, 19, 5)]]
+    add("V-D", "(5.7--16.6\\(^\\circ\\))", "5.7", shp["Relative local polar RMS"].min(), "cell_summary.csv local polar, SH N>=5, min")
+    add("V-D", "(5.7--16.6\\(^\\circ\\))", "16.6", shp["Relative local polar RMS"].max(), "the same, max")
+    add("V-D", "quadrant-error increases of 14--51", "14", shp["Relative quadrant error"].min(), "cell_summary.csv quadrant, SH N>=5, min")
+    add("V-D", "quadrant-error increases of 14--51", "51", shp["Relative quadrant error"].max(), "the same, max")
+    for n, p in ((100, "9"), (19, "33"), (5, "32")):
+        add("V-D", "(by 9, 33, and 32~pp", p, c(SH, n, "Relative quadrant error") - c(MCA, n, "Relative quadrant error"),
+            f"cell_summary.csv quadrant, SH - MCA at N={n}")
+    add("V-D", "adds a \\(13.7^\\circ\\) lateral error", "13.7", c(MCA, 3, "Relative lateral RMS"), "cell_summary.csv lateral, MCA N=3")
+    fq, rq = cell.loc["FSP_AE"]["Relative quadrant error"], cell.loc["RANF"]["Relative quadrant error"]
+    add("V-D", "it increases by 2.7--6.4~pp for FSP-AE", "2.7", fq.min(), "cell_summary.csv quadrant, FSP-AE, min")
+    add("V-D", "it increases by 2.7--6.4~pp for FSP-AE", "6.4", fq.max(), "the same, max")
+    add("V-D", "but by 5.0--11.5~pp for RANF", "5.0", rq.min(), "cell_summary.csv quadrant, RANF, min")
+    add("V-D", "but by 5.0--11.5~pp for RANF", "11.5", rq.max(), "the same, max")
+
+    # metric relationships (correlations.csv)
+    add("V-E", "across the 20 method--retention means", "20", corr.loc["LSD", "nCells"], "correlations.csv nCells")
+    code = (ROOT / "scripts" / "analyse_results.py").read_text()
+    t = "the last two with 95\\% intervals from 1,000 and 300 resamples of subjects"
+    add("V-E", t, "1000", re.search(r"def bootstrap_subjects\(df, fn, n_boot=(\d+)\)", code).group(1), "analyse_results.py, bootstrap_subjects default (row-wise intervals)")
+    add("V-E", t, "300", re.search(r"within_condition_tau\(b, col\), n_boot=(\d+)\)", code).group(1), "analyse_results.py, within-condition intervals")
+    add("V-E", "The across-condition association with LSD is strong (Spearman 0.92)", "0.92", corr.loc["LSD", "cellSpearman"], "correlations.csv LSD cellSpearman")
+    add("V-E", "Kendall \\(\\tau\\) of 0.73 [0.71, 0.74]", "0.73", corr.loc["LSD", "withinTauMean"], "correlations.csv LSD withinTauMean")
+    lo, hi = corr.loc["LSD", "withinTauCI"].strip("[]").split(",")
+    add("V-E", "Kendall \\(\\tau\\) of 0.73 [0.71, 0.74]", "0.71", float(lo), "correlations.csv LSD withinTauCI")
+    add("V-E", "Kendall \\(\\tau\\) of 0.73 [0.71, 0.74]", "0.74", float(hi), "the same")
+    add("V-E", "to 0.56 [0.53, 0.58] for ILD error", "0.56", corr.loc["ILD", "withinTauMean"], "correlations.csv ILD withinTauMean")
+    lo, hi = corr.loc["ILD", "withinTauCI"].strip("[]").split(",")
+    add("V-E", "to 0.56 [0.53, 0.58] for ILD error", "0.53", float(lo), "correlations.csv ILD withinTauCI")
+    add("V-E", "to 0.56 [0.53, 0.58] for ILD error", "0.58", float(hi), "the same")
+    for k, a, w in (("Relative lateral RMS", "0.95", "0.65"), ("Relative local polar RMS", "0.83", "0.56"),
+                    ("Relative quadrant error", "0.75", "0.39")):
+        add("V-E", "AIRM are 0.95 (lateral), 0.83 (local polar), and 0.75 (quadrant)", a, corr.loc[k, "cellSpearman"], f"correlations.csv {k} cellSpearman")
+        add("V-E", "agreement falls to 0.65, 0.56, and 0.39", w, corr.loc[k, "withinTauMean"], f"correlations.csv {k} withinTauMean")
+
+    # method pairs (full_evaluation_summary.csv rows, airm_decomposition.csv)
+    t = "lowers LSD relative to SUpDEq-SH by 1.1, 4.3, and 2.0~dB"
+    for n, p in ((100, "1.1"), (19, "4.3"), (5, "2.0")):
+        add("V-E", t, p, c(SH, n, "LSD") - c(MCA, n, "LSD"), f"cell_summary.csv LSD, SH - MCA at N={n}")
+    add("V-E", "for at least 95\\% of subjects", "95", min(worse(n, SH, MCA, "LSD") for n in (100, 19, 5)), "rows, % subjects with LSD SH > MCA, min over N=100, 19, 5")
+    for n, p in ((100, "80"), (19, "98"), (5, "85")):
+        add("V-E", "AIRM discrepancy for 80\\%, 98\\%, and 85\\% of subjects", p, worse(n, MCA, SH, "AIRM"), f"rows, % subjects with AIRM MCA > SH, N={n}")
+    d = lambda n, col: dec.loc[(MCA, n), col] - dec.loc[(SH, n), col]
+    add("V-E", "mostly scale at \\(N=100\\) (0.34 of 0.43)", "0.34", d(100, "scaleTerm"), "airm_decomposition.csv scaleTerm, MCA - SH, N=100")
+    add("V-E", "mostly scale at \\(N=100\\) (0.34 of 0.43)", "0.43", d(100, "meanSquaredAIRM"), "airm_decomposition.csv meanSquaredAIRM, MCA - SH, N=100")
+    add("V-E", "(0.38 of 0.69 and 0.31 of 0.45)", "0.38", d(19, "shapeTerm"), "shapeTerm, MCA - SH, N=19")
+    add("V-E", "(0.38 of 0.69 and 0.31 of 0.45)", "0.69", d(19, "meanSquaredAIRM"), "meanSquaredAIRM, MCA - SH, N=19")
+    add("V-E", "(0.38 of 0.69 and 0.31 of 0.45)", "0.31", d(5, "shapeTerm"), "shapeTerm, MCA - SH, N=5")
+    add("V-E", "(0.38 of 0.69 and 0.31 of 0.45)", "0.45", d(5, "meanSquaredAIRM"), "meanSquaredAIRM, MCA - SH, N=5")
+    add("V-E", "have the same mean LSD (3.24~dB)", "3.24", c(NN, 100, "LSD"), "cell_summary.csv LSD, Natural N=100")
+    add("V-E", "have the same mean LSD (3.24~dB)", "3.24", c(BARY, 100, "LSD"), "cell_summary.csv LSD, Bary N=100")
+    add("V-E", "the barycentric variant has the larger AIRM for 95\\% of subjects", "95", worse(100, BARY, NN, "AIRM"), "rows, % AIRM Bary > Natural, N=100")
+    add("V-E", "(0.58 against 0.48)", "0.58", c(BARY, 100, "meanAIRM"), "cell_summary.csv meanAIRM, Bary N=100")
+    add("V-E", "(0.58 against 0.48)", "0.48", c(NN, 100, "meanAIRM"), "cell_summary.csv meanAIRM, Natural N=100")
+    add("V-E", "(0.13 of the 0.17 increase", "0.13", dec.loc[(BARY, 100), "shapeTerm"] - dec.loc[(NN, 100), "shapeTerm"], "airm_decomposition.csv shapeTerm, Bary - Natural, N=100")
+    add("V-E", "(0.13 of the 0.17 increase", "0.17", dec.loc[(BARY, 100), "meanSquaredAIRM"] - dec.loc[(NN, 100), "meanSquaredAIRM"], "meanSquaredAIRM, Bary - Natural, N=100")
+    add("V-E", "at \\(N=100\\) for every subject (3.88 against 3.24~dB)", "100", worse(100, "FSP_AE", BARY, "LSD"), "rows, % LSD FSP-AE > Bary, N=100")
+    add("V-E", "at \\(N=100\\) for every subject (3.88 against 3.24~dB)", "3.88", c("FSP_AE", 100, "LSD"), "cell_summary.csv LSD, FSP-AE N=100")
+    add("V-E", "at \\(N=100\\) for every subject (3.88 against 3.24~dB)", "3.24", c(BARY, 100, "LSD"), "cell_summary.csv LSD, Bary N=100")
+    add("V-E", "yet lower AIRM for 98\\% of them", "98", worse(100, BARY, "FSP_AE", "AIRM"), "rows, % AIRM Bary > FSP-AE, N=100")
+    add("V-E", "than SUpDEq-Natural-MCA for 98\\% of subjects (1.85 against 1.12~dB)", "98", worse(19, "FSP_AE", NN, "ILD"), "rows, % ILD FSP-AE > Natural, N=19")
+    add("V-E", "than SUpDEq-Natural-MCA for 98\\% of subjects (1.85 against 1.12~dB)", "1.85", c("FSP_AE", 19, "ILD"), "cell_summary.csv ILD, FSP-AE N=19")
+    add("V-E", "than SUpDEq-Natural-MCA for 98\\% of subjects (1.85 against 1.12~dB)", "1.12", c(NN, 19, "ILD"), "cell_summary.csv ILD, Natural N=19")
+    add("V-E", "yet a smaller AIRM for 98\\%", "98", worse(19, NN, "FSP_AE", "AIRM"), "rows, % AIRM Natural > FSP-AE, N=19")
+    v = min(worse(n, SH, MCA, k) for n in (100, 19, 5) for k in ("polar", "quadrant"))
+    add("V-E", "than SUpDEq-SH for at least 98\\% of subjects", "98", v, "rows, % SH > MCA in local polar and quadrant, min over N=100, 19, 5")
+    add("V-E", "than SUpDEq-Natural-MCA for 98\\% of subjects and than FSP-AE", "98", worse(100, BARY, NN, "polar"), "rows, % local polar Bary > Natural, N=100")
+    add("V-E", "and than FSP-AE for 93\\% at", "93", worse(100, BARY, "FSP_AE", "polar"), "rows, % local polar Bary > FSP-AE, N=100")
+    add("V-E", "larger than FSP-AE for every subject at", "100", worse(19, NN, "FSP_AE", "polar"), "rows, % local polar Natural > FSP-AE, N=19")
+    add("V-E", "RANF has lower AIRM than FSP-AE for at least 93\\%", "93", min(worse(n, "FSP_AE", "RANF", "AIRM") for n in (19, 5, 3)), "rows, % AIRM FSP-AE > RANF, min over N<=19")
+    q = [worse(n, "RANF", "FSP_AE", "quadrant") for n in (19, 5, 3)]
+    add("V-E", "larger quadrant-error increase for 68--78\\%", "68", min(q), "rows, % quadrant RANF > FSP-AE, min over N<=19")
+    add("V-E", "larger quadrant-error increase for 68--78\\%", "78", max(q), "the same, max")
+
+    # thresholds (thresholds_summary.csv, thresholds_by_order.csv, thresholds_subject.csv)
+    ref = thr[thr.method == "Measured"].iloc[0]
+    for k, p in (("H_az0_el0", "1.69"), ("H_az45_el0", "3.06"), ("H_az90_el0", "6.83")):
+        add("V-F", "horizontal thresholds of \\(1.69^\\circ\\), \\(3.06^\\circ\\), and \\(6.83^\\circ\\)", p, ref[k], f"thresholds_summary.csv Measured {k}")
+    add("V-F", "ratios of 1.82 and 4.05 to the frontal value", "1.82", ref.H_az45_el0 / ref.H_az0_el0, "H(45,0) / H(0,0)")
+    add("V-F", "ratios of 1.82 and 4.05 to the frontal value", "4.05", ref.H_az90_el0 / ref.H_az0_el0, "H(90,0) / H(0,0)")
+    add("V-F", "ratios of 1.8 and 4.8~\\cite{StevensonHoare2020}", "1.8", 2.7 / 1.5, "cited means 2.7 / 1.5")
+    add("V-F", "ratios of 1.8 and 4.8~\\cite{StevensonHoare2020}", "4.8", 7.2 / 1.5, "cited means 7.2 / 1.5")
+    add("V-F", "predicted vertical threshold (\\(4.47^\\circ\\))", "4.47", ref.V_az0_el0, "thresholds_summary.csv Measured V(0,0)")
+    add("V-F", "exceeds the horizontal one by a factor of 2.7", "2.7", ref.V_az0_el0 / ref.H_az0_el0, "V(0,0) / H(0,0)")
+    add("V-F", "grows to \\(5.99^\\circ\\) at \\(45^\\circ\\) elevation", "5.99", ref.V_az0_el45, "thresholds_summary.csv Measured V(0,45)")
+    add("V-F", "a ratio of 4.1~\\cite{Grantham2003}", "4.1", 6.5 / 1.6, "cited thresholds 6.5 / 1.6")
+    add("V-F", "the tensor predicts \\(2.73^\\circ\\)", "2.73", ref.D60_az0_el0, "thresholds_summary.csv Measured D(0,0)")
+    ts = csv_("thresholds_subject.csv")
+    dq = ts[ts.method == "Measured"].D60_az0_el0.quantile([0.25, 0.75]).to_numpy()
+    add("V-F", "(interquartile range \\(2.52\\)--\\(2.95^\\circ\\) across subjects)", "2.52", dq[0], "thresholds_subject.csv Measured D(0,0), 25th percentile")
+    add("V-F", "(interquartile range \\(2.52\\)--\\(2.95^\\circ\\) across subjects)", "2.95", dq[1], "the same, 75th percentile")
+    add("V-F", "1.62 times the horizontal threshold", "1.62", ref.D60_az0_el0 / ref.H_az0_el0, "D(0,0) / H(0,0)")
+    hi_ = order.loc[(2.62, 6)]
+    add("V-F", "With the SONICOM estimate \\(\\sigma_{\\mathrm{mon}}=2.62\\)~dB", "2.62", pge["sigma_spectral_db"]["median"], "pge_population_fits.summary.json median")
+    add("V-F", "ratio rises to 5.0 and the diagonal ratio to 1.79", "5.0", hi_.V_az0_el0 / hi_.H_az0_el0, "thresholds_by_order.csv 2.62 dB order 6, V/H")
+    add("V-F", "ratio rises to 5.0 and the diagonal ratio to 1.79", "1.79", hi_.D60_az0_el0 / hi_.H_az0_el0, "the same, D/H")
+    add("V-F", "horizontal ratio (4.1 and 6.2 against 4.8)", "4.1", ref.H_az90_el0 / ref.H_az0_el0, "1.25 dB, H(90,0)/H(0,0)")
+    add("V-F", "horizontal ratio (4.1 and 6.2 against 4.8)", "6.2", hi_.H_az90_el0 / hi_.H_az0_el0, "2.62 dB, H(90,0)/H(0,0)")
+    for o in (6, 8):
+        lo_, up_ = order.loc[(1.25, o)], order.loc[(2.62, o)]
+        for name, meas, f in (("V/H", 6.5 / 1.6, lambda r: r.V_az0_el0 / r.H_az0_el0),
+                              ("D/H", 1.75, lambda r: r.D60_az0_el0 / r.H_az0_el0),
+                              ("H90/H0", 7.2 / 1.5, lambda r: r.H_az90_el0 / r.H_az0_el0)):
+            add("V-F", "the measured ratios remain between the two calibrations at orders 6 and 8", "1",
+                float(f(lo_) < meas < f(up_)), f"thresholds_by_order.csv, measured {name} inside the order-{o} bracket")
+    for o, p in ((4, "6.0"), (6, "4.5"), (8, "3.6")):
+        add("V-F", "(frontal vertical: $6.0^\\circ$, $4.5^\\circ$, and $3.6^\\circ$", p, order.loc[(1.25, o), "V_az0_el0"], f"thresholds_by_order.csv 1.25 dB order {o} V(0,0)")
+    h = order.xs(1.25, level="sigma_mon").H_az0_el0
+    add("V-F", "the frontal horizontal threshold is stable ($1.6$--$1.7^\\circ$)", "1.6", h.min(), "thresholds_by_order.csv 1.25 dB H(0,0), min over orders")
+    add("V-F", "the frontal horizontal threshold is stable ($1.6$--$1.7^\\circ$)", "1.7", h.max(), "the same, max")
+    add("V-F", "grows approximately as $\\delta^{1.0}$", "1.0", rough.loc[("PGE", "azimuth"), "dprime2_exponent_median"], "roughness_summary.csv PGE azimuth exponent")
+    add("V-F", "and $\\delta^{0.6}$ with elevational separation", "0.6", rough.loc[("PGE", "elevation"), "dprime2_exponent_median"], "roughness_summary.csv PGE elevation exponent")
+    rc = (ROOT / "scripts" / "cue_fields" / "cue_roughness.py").read_text()
+    fit = ast.literal_eval(re.search(r"^FIT = (\{.*\})$", rc, re.M).group(1))
+    add("V-F", "with azimuthal separation $\\delta$ (5--$20^\\circ$)", "5", min(fit["azimuth"]), "cue_roughness.py FIT, azimuth")
+    add("V-F", "with azimuthal separation $\\delta$ (5--$20^\\circ$)", "20", max(fit["azimuth"]), "the same")
+    add("V-F", "with elevational separation (10--$30^\\circ$)", "10", min(fit["elevation"]), "cue_roughness.py FIT, elevation")
+    add("V-F", "with elevational separation (10--$30^\\circ$)", "30", max(fit["elevation"]), "the same")
+    for cue in ("ILD", "ITD"):
+        add("V-F", "as for a differentiable field and for ILD and ITD in azimuth", "2", rough.loc[(cue, "azimuth"), "dprime2_exponent_median"], f"roughness_summary.csv {cue} azimuth exponent")
+
+    def err(m, n):
+        row = thr[(thr.method == m) & (thr.N == n)].iloc[0]
+        cols = ["H_az0_el0", "H_az45_el0", "H_az90_el0", "V_az0_el0", "V_az0_el45", "D60_az0_el0"]
+        return 100 * (np.exp(np.mean([abs(np.log(row[k] / ref[k])) for k in cols])) - 1)
+    for n, pr, pf, sup in ((19, "3", "12", ("13", "19")), (5, "7", "29", ("16", "18"))):
+        t = "changes the six thresholds by 3\\% on average" if n == 19 else "the corresponding values are 7\\%, 29\\%, and 16--18\\%"
+        add("V-F", t, pr, err("RANF", n), f"thresholds_summary.csv, mean |log ratio| to Measured, RANF N={n}")
+        add("V-F", "compared with 12\\% for FSP-AE" if n == 19 else t, pf, err("FSP_AE", n), f"the same, FSP-AE N={n}")
+        sv = [err(m, n) for m in (SH, MCA, NN, BARY) if ((thr.method == m) & (thr.N == n)).any()]
+        tt = "13--19\\% for the SUpDEq configurations" if n == 19 else t
+        add("V-F", tt, sup[0], min(sv), f"the same, SUpDEq configurations N={n}, min")
+        add("V-F", tt, sup[1], max(sv), f"the same, max")
+    for m, p in ((SH, "3.9"), (MCA, "5.2")):
+        add("V-F", "(\\(3.9^\\circ\\) and \\(5.2^\\circ\\) at \\(N=19\\), against \\(6.0^\\circ\\))", p,
+            thr[(thr.method == m) & (thr.N == 19)].V_az0_el45.iloc[0], f"thresholds_summary.csv V(0,45), {m} N=19")
+    add("V-F", "(\\(3.9^\\circ\\) and \\(5.2^\\circ\\) at \\(N=19\\), against \\(6.0^\\circ\\))", "6.0", ref.V_az0_el45, "thresholds_summary.csv Measured V(0,45)")
+
+    # discussion: aliasing, template-matched observer, observer errors, calibration, boundary ring
+    energy["r"] = energy.trace_sparse_fit / energy.trace_reference_order6
+    for n, p in ((19, "1.4"), (100, "1.6")):
+        add("VI", "(median factors 1.4 and 1.6)", p, energy[energy.N == n].r.median(), f"sparse_fit_energy.csv sparse / dense order-6 trace, N={n}, median")
+    add("VI", "raised the mean Fisher trace above that of the dense order-6 fit for every subject", "1",
+        float((energy[energy.N.isin([19, 100])].r > 1).all()), "sparse_fit_energy.csv, ratio > 1 for every subject at N=19, 100")
+    add("VI", "whereas truncating the dense fit to the same order cannot raise it", "1",
+        float((energy.trace_truncated_reference <= energy.trace_reference_order6 * (1 + 1e-12)).all()), "sparse_fit_energy.csv, truncated trace <= dense trace")
+    sp = tm.spectral_frac_gain_to_loss.dropna()
+    add("VI", "turns 80--100\\% of the predicted spectral gains", "80", 100 * sp.min(), "template_matched_summary.csv spectral_frac_gain_to_loss, min")
+    add("VI", "turns 80--100\\% of the predicted spectral gains", "100", 100 * sp.max(), "the same, max")
+    ia = tm[tm.index.get_level_values("N") >= 5].interaural_frac_gain_to_loss
+    add("VI", "(4--27\\% become losses at \\(N\\ge5\\))", "4", 100 * ia.min(), "template_matched_summary.csv interaural_frac_gain_to_loss, N>=5, min")
+    add("VI", "(4--27\\% become losses at \\(N\\ge5\\))", "27", 100 * ia.max(), "the same, max")
+    s19 = tm.loc[[(SH, 19), (MCA, 19)]]
+    add("VI", "61--77\\% of all predicted gains", "61", 100 * s19.frac_gain_to_loss.min(), "template_matched_summary.csv frac_gain_to_loss, SH and MCA N=19, min")
+    add("VI", "61--77\\% of all predicted gains", "77", 100 * s19.frac_gain_to_loss.max(), "the same, max")
+    add("VI", "(median ratio to the reference 0.74--0.89)", "0.74", s19.median_template_ratio_where_gain.min(), "median_template_ratio_where_gain, SH and MCA N=19, min")
+    add("VI", "(median ratio to the reference 0.74--0.89)", "0.89", s19.median_template_ratio_where_gain.max(), "the same, max")
+    for m in (SH, MCA):
+        add("VI", "about 6\\% reverse sign", "6", 100 * tm.loc[(m, 19), "frac_gain_to_reversal"], f"frac_gain_to_reversal, {m} N=19")
+    add("VI", "against 46\\% (median 0.99) for RANF", "46", 100 * tm.loc[("RANF", 19), "frac_gain_to_loss"], "frac_gain_to_loss, RANF N=19")
+    add("VI", "against 46\\% (median 0.99) for RANF", "0.99", tm.loc[("RANF", 19), "median_template_ratio_where_gain"], "median_template_ratio_where_gain, RANF N=19")
+    sa = cell.loc[[(m, n) for m in (SH, MCA) for n in (100, 19)]]
+    add("VI", "increased local polar error (1.9--14.8", "1.9", sa["Relative local polar RMS"].min(), "cell_summary.csv local polar, SH and MCA N=100, 19, min")
+    add("VI", "increased local polar error (1.9--14.8", "14.8", sa["Relative local polar RMS"].max(), "the same, max")
+    add("VI", "and quadrant error (4--47~pp)", "4", sa["Relative quadrant error"].min(), "cell_summary.csv quadrant, SH and MCA N=100, 19, min")
+    add("VI", "and quadrant error (4--47~pp)", "47", sa["Relative quadrant error"].max(), "the same, max")
+    st = pge["sigma_spectral_db"]
+    add("VI", "all 34 participants of the SONICOM localisation dataset", "34", pge["participants_successful"], "pge_population_fits.summary.json participants_successful")
+    add("VI", "median effective spectral noise of 2.62~dB (IQR 2.14--3.10~dB)", "2.62", st["median"], "pge_population_fits.summary.json median")
+    add("VI", "median effective spectral noise of 2.62~dB (IQR 2.14--3.10~dB)", "2.14", st["iqr"][0], "the same, 25th percentile")
+    add("VI", "median effective spectral noise of 2.62~dB (IQR 2.14--3.10~dB)", "3.10", st["iqr"][1], "the same, 75th percentile")
+    band = re.search(r"^BAND = \(([\d.]+), ([\d.]+)\)$", (ROOT / "scripts" / "pge_calibration" / "pge.py").read_text(), re.M)
+    add("VI", "with PGE features over 0.7--16~kHz", "0.7", float(band.group(1)) / 1000, "pge.py BAND, kHz")
+    add("VI", "with PGE features over 0.7--16~kHz", "16", float(band.group(2)) / 1000, "the same")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import fisher_lib
+    add("VI", "uses the generic 1.25~dB spectral noise", "1.25", fisher_lib.SIGMA["mon"], "fisher_lib.SIGMA, primary sigma_mon")
+    add("VI", "are correlated (\\(r=-0.53\\))", "-0.53", pge["sigma_spectral_vs_prior"]["pearson_r"], "pge_population_fits.summary.json, Pearson r spectral vs prior")
+    add("VI", "from \\(4.5^\\circ\\) to \\(8.5^\\circ\\) in front", "4.5", order.loc[(1.25, 6), "V_az0_el0"], "thresholds_by_order.csv 1.25 dB order 6 V(0,0)")
+    add("VI", "from \\(4.5^\\circ\\) to \\(8.5^\\circ\\) in front", "8.5", order.loc[(2.62, 6), "V_az0_el0"], "thresholds_by_order.csv 2.62 dB order 6 V(0,0)")
+    ch = (bound.airm_excl_m45 / bound.airm_all - 1).abs()
+    add("VI", "changes mean AIRM by at most 9\\%", "9", 100 * ch.max(), "boundary_sensitivity_cells.csv, max |excluding -45 deg / all - 1|")
+    same = all((bound[bound.N == n].sort_values("airm_all").method.tolist()
+                == bound[bound.N == n].sort_values("airm_excl_m45").method.tolist()) for n in bound.N.unique())
+    add("VI", "and no ranking", "1", float(same), "boundary_sensitivity_cells.csv, ranking by mean AIRM unchanged at every N")
+    loss = 100 * (1 - signed.loc["FSP_AE"].fracMoreInfo)
+    add("VI", "FSP-AE shows at 71--96\\% of directions", "71", loss.min(), "signed_scale.csv 1 - fracMoreInfo, FSP-AE, min over N")
+    add("VI", "FSP-AE shows at 71--96\\% of directions", "96", loss.max(), "the same, max")
+    return E
+
+
+def tables_match():
+    """Regenerate the four tables into a temporary folder and compare them with paper/tables."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import write_tables as W
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        W.TABLES = Path(tmp)
+        W.main()
+        for f in sorted(Path(tmp).glob("*.tex")):
+            out.append((f.name, f.read_text(encoding="utf-8") == (ROOT / "paper" / "tables" / f.name).read_text(encoding="utf-8")))
+    return out
+
+
+def rounds_to(value, printed):
+    if not np.isfinite(value):
+        return False
+    q = Decimal(printed)
+    return Decimal(repr(float(value))).quantize(q, rounding=ROUND_HALF_UP) == q
+
+
+def main(tex_path, out):
+    tex = re.sub(r"\s+", " ", Path(tex_path).read_text(encoding="utf-8"))
+    rows, fails = [], []
+    for loc, text, printed, value, src in entries():
+        found = re.sub(r"\s+", " ", text) in tex
+        ok = found and rounds_to(value, printed)
+        rows.append({"location": loc, "text": text, "printed": printed, "stored": f"{value:.6g}", "source": src,
+                     "in_paper": found, "rounds_to_printed": ok})
+        if not ok:
+            fails.append(rows[-1])
+    for name, same in tables_match():
+        rows.append({"location": "table", "text": name, "printed": "", "stored": "", "source": "write_tables.py",
+                     "in_paper": True, "rounds_to_printed": same})
+        if not same:
+            fails.append(rows[-1])
+    with open(out, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"{len(rows)} entries, {len(fails)} fail")
+    for r in fails:
+        print(r)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tex", default=str(ROOT / "paper" / "Fisher_Rao_HRTF_Evaluation.tex"))
+    ap.add_argument("--out", default=str(ROOT / "results" / "paper_numbers.csv"))
+    a = ap.parse_args()
+    main(a.tex, a.out)

@@ -4,3 +4,5 @@ matplotlib
 scipy>=1.15
 h5py
 Pillow
+pyfar>=0.7
+bayesian_listener @ git+https://github.com/robaru/bayesian_listener@v0.3.0

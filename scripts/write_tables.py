@@ -57,7 +57,8 @@ def threshold_table() -> None:
     rows = [("Measured", "--", ref, None)]
     alt = t[t.method.str.startswith("Measured (sigma")]
     if len(alt):
-        rows.append((r"Measured, \(\sigma_{\mathrm{mon}}=2.85\)", "--", alt.iloc[0], None))
+        sm = alt.iloc[0].method.split()[-2]
+        rows.append((rf"Measured, \(\sigma_{{\mathrm{{mon}}}}={sm}\)", "--", alt.iloc[0], None))
     for n in (19, 5):
         for m in LABELS:
             sel = t[(t.method == m) & (t.N == n)]
@@ -96,7 +97,10 @@ def sensitivity_table() -> None:
         r"\begin{tabular}{rll}", r"\toprule", r"$N$ & Setting & Ranking \\", r"\midrule",
     ]
     names = {"primary (SH 6, sigma_mon 1.25 dB)": "Primary", "SH order 4": "SH order 4",
-             "SH order 8": "SH order 8", "sigma_mon 2.85 dB": r"\(\sigma_{\mathrm{mon}}=2.85\)~dB"}
+             "SH order 8": "SH order 8"}
+    for setting in s.variant.unique():
+        if setting.startswith("sigma_mon "):
+            names[setting] = rf"\(\sigma_{{\mathrm{{mon}}}}={setting.split()[1]}\)~dB"
 
     def short(ranking: str) -> str:
         for k, v in SHORT.items():

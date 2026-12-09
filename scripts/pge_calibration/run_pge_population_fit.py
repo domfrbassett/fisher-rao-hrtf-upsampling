@@ -1,9 +1,12 @@
-"""Fit PGE spectral noise to the released SONICOM localisation cohort.
+"""Effective PGE spectral noise of the 34 listeners of the SONICOM localisation dataset, from their localisation
+responses with their own HRTFs.
 
-The script filters the released behavioural table to the measured-individual
-baseline condition and runs the two-stage likelihood procedure from Barumerli
-et al. (2026), replacing spectral amplitudes with the positive-gradient
-representation from Barumerli et al. (2023).
+Two-stage maximum-likelihood fit of Barumerli et al. (2026) with positive spectral gradients over 0.7-16 kHz
+(pge.py): motor scatter from the lateral angles of responses to targets within 30 deg of the median plane, then
+sigma_mon and the prior width on elevation by BADS, 200 Monte Carlo samples per trial in both stages. Listeners already
+fitted successfully are skipped, so the fit can be run in parts (--participants) and resumed.
+Usage: python scripts/pge_calibration/run_pge_population_fit.py [--participants P0001 ...]
+Output: results/pge_calibration/pge_population_fits.csv
 """
 from __future__ import annotations
 
@@ -19,26 +22,18 @@ import pandas as pd
 import pyfar as pf
 
 from bayesian_listener import __version__
-from bayesian_listener.fitting import fit_listener
+
+from pge import BAND, fit_listener
+
+REPO = Path(__file__).resolve().parents[2]
 
 
 def parse_args() -> argparse.Namespace:
     """Parse command-line options."""
-    repo = Path(__file__).resolve().parents[1]
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--responses",
-        type=Path,
-        default=repo / "data" / "AXD_full_dataset_20260202.csv",
-    )
-    parser.add_argument(
-        "--hrtf-dir", type=Path, default=repo / "data" / "sonicom_hrtf"
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=repo / "results" / "pge_population_fits_shmax.csv",
-    )
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--responses", type=Path, default=REPO / "data" / "AXD_full_dataset_20260202.csv")
+    parser.add_argument("--hrtf-dir", type=Path, default=REPO / "data" / "sonicom_hrtf")
+    parser.add_argument("--output", type=Path, default=REPO / "results" / "pge_calibration" / "pge_population_fits.csv")
     parser.add_argument("--participants", nargs="*", default=None)
     parser.add_argument("--method", default="SHMAX")
     parser.add_argument("--mc", type=int, default=200)
@@ -54,9 +49,7 @@ def parse_args() -> argparse.Namespace:
 def target_coordinates(rows: pd.DataFrame) -> pf.Coordinates:
     """Return the unique experimental target directions."""
     target_table = rows[["azi_target", "ele_target"]].copy()
-    # One contributing experiment stores left-hemisphere azimuths as
-    # 210..330 deg while the others use -150..-30 deg.  Canonicalise before
-    # de-duplication; these are the same 33 physical target directions.
+    # One experiment stores left-hemisphere azimuths as 210..330 deg, the others as -150..-30 deg.
     target_table["azi_target"] = (
         (target_table["azi_target"] + 180.0) % 360.0
     ) - 180.0
@@ -73,13 +66,13 @@ def target_coordinates(rows: pd.DataFrame) -> pf.Coordinates:
 
 
 def write_results(path: Path, rows: list[dict]) -> None:
-    """Write accumulated results atomically enough for resumable batch use."""
+    """Write the fits so far (the run resumes from this file)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(path, index=False)
 
 
 def main() -> int:
-    """Run participant-wise PGE fits and save each completed fit."""
+    """Fit each participant in turn, saving after each."""
     args = parse_args()
     data = pd.read_csv(args.responses)
     measured = data.loc[data["condition"].eq("Measured")].copy()
@@ -104,7 +97,7 @@ def main() -> int:
         f"{coords.cshape[0]} targets"
     )
     print(
-        f"Convention: barumerli2023pge | interpolation: {args.method} | "
+        f"Positive spectral gradients, {BAND[0]:g}-{BAND[1]:g} Hz | interpolation: {args.method} | "
         f"MC: {args.mc}/{args.motor_mc}"
     )
 
@@ -112,14 +105,14 @@ def main() -> int:
         if participant in completed:
             print(f"Skipping completed {participant}")
             continue
-        sofa = args.hrtf_dir / f"{participant}_FreeFieldCompMinPhase_48kHz.sofa"
-        if not sofa.exists():
+        sofa = next(args.hrtf_dir.rglob(f"{participant}_FreeFieldCompMinPhase_48kHz.sofa"), None)
+        if sofa is None:
             result = {
                 "subject": participant,
                 "method": args.method,
                 "convention": "barumerli2023pge",
                 "success": False,
-                "error": f"Missing HRTF: {sofa}",
+                "error": "HRTF not found",
             }
         else:
             started = time.time()
@@ -134,7 +127,6 @@ def main() -> int:
                 num_grid_points=args.grid_points,
                 motor_estimation_seed=args.seed,
                 verbose=True,
-                convention="barumerli2023pge",
             )
             result["wall_time_batch"] = time.time() - started
         result["experiment"] = "+".join(sorted(measured.loc[
@@ -158,11 +150,11 @@ def main() -> int:
         "hrtf_dir": str(args.hrtf_dir.resolve()),
         "condition": "Measured",
         "convention": "barumerli2023pge",
+        "band_hz": list(BAND),
         "interpolation": args.method,
         "mc_samples": args.mc,
         "motor_mc_samples": args.motor_mc,
         "grid_points_per_parameter": args.grid_points,
-        "pge_pipeline": "auditory amplitudes -> adjacent-band positive gradients -> spatial interpolation",
         "target_azimuth_canonicalization": "[-180, 180)",
         "participants_requested": participants,
     }

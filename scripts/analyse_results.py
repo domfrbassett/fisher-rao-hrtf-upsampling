@@ -27,6 +27,9 @@ from scipy.stats import kendalltau, pearsonr, spearmanr
 
 import fisher_lib as F
 
+# Median effective PGE noise fitted to the SONICOM localisation responses (scripts/pge_calibration).
+SIGMA_MON_LOCALISATION = 2.62
+
 METHODS = ["SUpDEq_SH", "SUpDEq_MCA", "SUpDEq_NN_MCA_6dB", "SUpDEq_Bary_MCA_6dB", "RANF", "FSP_AE"]
 RETENTIONS = [100, 19, 5, 3]
 METRICS = {
@@ -232,18 +235,19 @@ def main():
     ranks = ranking(primary, df, "primary (SH 6, sigma_mon 1.25 dB)")
     for order in (4, 8):
         ranks += ranking(mean_airm_variant(refs, recons, df, order=order), df, f"SH order {order}")
-    ranks += ranking(mean_airm_variant(refs, recons, df, sigma_mon=2.85), df, "sigma_mon 2.85 dB")
+    sm_loc = SIGMA_MON_LOCALISATION
+    ranks += ranking(mean_airm_variant(refs, recons, df, sigma_mon=sm_loc), df, f"sigma_mon {sm_loc} dB")
     pd.DataFrame(ranks).to_csv(out / "sensitivity_rankings.csv", index=False)
 
     th = thresholds(refs, recons, df)
     th.to_csv(out / "thresholds_subject.csv", index=False)
-    th285 = thresholds(refs, {}, df, sigma_mon=2.85)
+    th_loc = thresholds(refs, {}, df, sigma_mon=sm_loc)
     summ = th.groupby(["method", "N"]).median(numeric_only=True).drop(columns="subjectId").reset_index()
-    ref285 = th285.drop(columns=["subjectId"]).groupby(["method", "N"]).median().reset_index()
-    ref285["method"] = "Measured (sigma_mon 2.85 dB)"
-    pd.concat([summ, ref285]).to_csv(out / "thresholds_summary.csv", index=False)
+    ref_loc = th_loc.drop(columns=["subjectId"]).groupby(["method", "N"]).median().reset_index()
+    ref_loc["method"] = f"Measured (sigma_mon {sm_loc} dB)"
+    pd.concat([summ, ref_loc]).to_csv(out / "thresholds_summary.csv", index=False)
     by_order = []
-    for sm in (1.25, 2.85):
+    for sm in (F.SIGMA["mon"], sm_loc):
         for order in (4, 6, 8):
             t = thresholds(refs, {}, df, sigma_mon=sm, order=order).drop(columns=["subjectId", "method", "N"]).median()
             by_order.append({"sigma_mon": sm, "sh_order": order, **t.to_dict()})

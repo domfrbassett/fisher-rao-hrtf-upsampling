@@ -42,7 +42,7 @@ def main() -> None:
         rows.append(dict(method=r.method, N=r.retainedDirections,
                          signedLogDet=signed_log_det.mean(),
                          fracMoreInfo=(signed_log_det > 0).mean()))
-    out = pd.DataFrame(rows).groupby(["N", "method"]).mean().round(3)
+    out = pd.DataFrame(rows).groupby(["N", "method"]).mean()
     out.to_csv(ROOT / "analysis" / "signed_scale.csv")
     print(out.to_string())
 

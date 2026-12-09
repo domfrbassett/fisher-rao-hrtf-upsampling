@@ -7,21 +7,17 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import pearsonr, spearmanr
 
 
 def parse_args() -> argparse.Namespace:
-    repo = Path(__file__).resolve().parents[1]
+    repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--input-glob",
-        default="pge_featurefirst_mc200_part*.csv",
-        help="Glob relative to the results directory.",
-    )
-    parser.add_argument("--results-dir", type=Path, default=repo / "results")
-    parser.add_argument(
-        "--output",
+        "--fits",
         type=Path,
-        default=repo / "results" / "pge_population_fits_shmax_mc200.csv",
+        default=repo / "results" / "pge_calibration" / "pge_population_fits.csv",
+        help="Output of run_pge_population_fit.py; parameter-bound flags are added to it.",
     )
     parser.add_argument("--bootstrap", type=int, default=20_000)
     parser.add_argument("--seed", type=int, default=20260927)
@@ -61,14 +57,7 @@ def describe(values: pd.Series, repeats: int, rng) -> dict:
 
 def main() -> int:
     args = parse_args()
-    files = sorted(args.results_dir.glob(args.input_glob))
-    if not files:
-        raise FileNotFoundError(
-            f"No files matching {args.results_dir / args.input_glob}"
-        )
-    frames = [pd.read_csv(path).assign(source_file=path.name) for path in files]
-    combined = pd.concat(frames, ignore_index=True)
-    combined = combined.sort_values("subject").drop_duplicates("subject", keep="last")
+    combined = pd.read_csv(args.fits).sort_values("subject").drop_duplicates("subject", keep="last")
     combined["success"] = combined["success"].astype(str).str.lower().eq("true")
     combined["spectral_near_bound"] = (
         (combined["sigma_spectral"] <= 0.11)
@@ -82,13 +71,12 @@ def main() -> int:
         (combined["sigma_motor"] <= 2.2)
         | (combined["sigma_motor"] >= 79.0)
     )
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    combined.to_csv(args.output, index=False)
+    combined.to_csv(args.fits, index=False)
 
     good = combined.loc[combined["success"]].copy()
     rng = np.random.default_rng(args.seed)
     summary = {
-        "input_files": [str(path.resolve()) for path in files],
+        "fits": args.fits.name,
         "participants_total": int(len(combined)),
         "participants_successful": int(len(good)),
         "participants_failed": combined.loc[
@@ -110,6 +98,12 @@ def main() -> int:
         ),
         "by_experiment_membership": {},
     }
+    near = good[["spectral_near_bound", "prior_near_bound", "motor_near_bound"]].any(axis=1)
+    summary["sigma_spectral_median_excluding_near_bound_db"] = float(good.loc[~near, "sigma_spectral"].median())
+    summary["sigma_spectral_vs_prior"] = {
+        "pearson_r": float(pearsonr(good["sigma_spectral"], good["sigma_prior"])[0]),
+        "spearman_rho": float(spearmanr(good["sigma_spectral"], good["sigma_prior"])[0]),
+    }
     for experiment, rows in good.groupby("experiment", dropna=False):
         summary["by_experiment_membership"][str(experiment)] = {
             "n": int(len(rows)),
@@ -119,7 +113,7 @@ def main() -> int:
             "sigma_prior_median_deg": float(rows["sigma_prior"].median()),
         }
 
-    summary_path = args.output.with_suffix(".summary.json")
+    summary_path = args.fits.with_suffix(".summary.json")
     summary_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps(summary, indent=2))
     return 0

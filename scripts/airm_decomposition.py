@@ -66,7 +66,7 @@ def collect() -> pd.DataFrame:
     print(f"identity check: max |sqrt(l^2/2 + d_shape^2) - AIRM| = {max_check:.1e}")
     out = pd.DataFrame(rows).groupby(["N", "method"]).mean()
     out["scaleShare"] = out.scaleTerm / out.meanSquaredAIRM
-    return out.round(3)
+    return out
 
 
 def main() -> None:
@@ -74,7 +74,7 @@ def main() -> None:
     out_dir = RESULT_ROOT / "analysis"
     out_dir.mkdir(parents=True, exist_ok=True)
     table.to_csv(out_dir / "airm_decomposition.csv")
-    print(table.to_string())
+    print(table.round(3).to_string())
 
 
 if __name__ == "__main__":
