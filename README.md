@@ -120,6 +120,13 @@ matrices reproduces the MATLAB values, then recomputes the tensors for SH orders
 sigma_mon = 2.62 dB without re-extracting cues. Its outputs are committed in
 `results/evaluation/analysis/`, so the table and figure scripts run without the tensor files.
 
+`sh_cross_validation.py` measures how well spherical-harmonic fits of each order predict the observer's cues at
+held-out measured directions (ten-fold, rms d' under the paper's noise). It reads SONICOM SOFA files:
+
+```bash
+python scripts/sh_cross_validation.py --hrtf-dir data/sonicom_hrtf
+```
+
 ### 3. Cue-field roughness and sparse-fit aliasing (Python)
 
 These analyses support the scale caveat in the threshold section and the aliasing explanation in the

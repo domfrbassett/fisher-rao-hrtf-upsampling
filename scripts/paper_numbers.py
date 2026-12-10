@@ -198,33 +198,17 @@ def entries():
     ref = thr[thr.method == "Measured"].iloc[0]
     for k, p in (("H_az0_el0", "1.69"), ("H_az45_el0", "3.06"), ("H_az90_el0", "6.83")):
         add("V-F", "horizontal thresholds of \\(1.69^\\circ\\), \\(3.06^\\circ\\), and \\(6.83^\\circ\\)", p, ref[k], f"thresholds_summary.csv Measured {k}")
-    add("V-F", "ratios of 1.82 and 4.05 to the frontal value", "1.82", ref.H_az45_el0 / ref.H_az0_el0, "H(45,0) / H(0,0)")
-    add("V-F", "ratios of 1.82 and 4.05 to the frontal value", "4.05", ref.H_az90_el0 / ref.H_az0_el0, "H(90,0) / H(0,0)")
-    add("V-F", "ratios of 1.8 and 4.8~\\cite{StevensonHoare2020}", "1.8", 2.7 / 1.5, "cited means 2.7 / 1.5")
-    add("V-F", "ratios of 1.8 and 4.8~\\cite{StevensonHoare2020}", "4.8", 7.2 / 1.5, "cited means 7.2 / 1.5")
-    add("V-F", "predicted vertical threshold (\\(4.47^\\circ\\))", "4.47", ref.V_az0_el0, "thresholds_summary.csv Measured V(0,0)")
-    add("V-F", "exceeds the horizontal one by a factor of 2.7", "2.7", ref.V_az0_el0 / ref.H_az0_el0, "V(0,0) / H(0,0)")
-    add("V-F", "grows to \\(5.99^\\circ\\) at \\(45^\\circ\\) elevation", "5.99", ref.V_az0_el45, "thresholds_summary.csv Measured V(0,45)")
-    add("V-F", "a ratio of 4.1~\\cite{Grantham2003}", "4.1", 6.5 / 1.6, "cited thresholds 6.5 / 1.6")
-    add("V-F", "the tensor predicts \\(2.73^\\circ\\)", "2.73", ref.D60_az0_el0, "thresholds_summary.csv Measured D(0,0)")
+    add("V-F", "vertical thresholds of \\(4.47^\\circ\\) in front", "4.47", ref.V_az0_el0, "thresholds_summary.csv Measured V(0,0)")
+    add("V-F", "and \\(5.99^\\circ\\) at \\(45^\\circ\\) elevation", "5.99", ref.V_az0_el45, "thresholds_summary.csv Measured V(0,45)")
+    add("V-F", "and \\(2.73^\\circ\\) (interquartile range", "2.73", ref.D60_az0_el0, "thresholds_summary.csv Measured D(0,0)")
     ts = csv_("thresholds_subject.csv")
     dq = ts[ts.method == "Measured"].D60_az0_el0.quantile([0.25, 0.75]).to_numpy()
     add("V-F", "(interquartile range \\(2.52\\)--\\(2.95^\\circ\\) across subjects)", "2.52", dq[0], "thresholds_subject.csv Measured D(0,0), 25th percentile")
     add("V-F", "(interquartile range \\(2.52\\)--\\(2.95^\\circ\\) across subjects)", "2.95", dq[1], "the same, 75th percentile")
-    add("V-F", "1.62 times the horizontal threshold", "1.62", ref.D60_az0_el0 / ref.H_az0_el0, "D(0,0) / H(0,0)")
-    hi_ = order.loc[(2.62, 6)]
-    add("V-F", "With the SONICOM estimate \\(\\sigma_{\\mathrm{mon}}=2.62\\)~dB", "2.62", pge["sigma_spectral_db"]["median"], "pge_population_fits.summary.json median")
-    add("V-F", "ratio rises to 5.0 and the diagonal ratio to 1.79", "5.0", hi_.V_az0_el0 / hi_.H_az0_el0, "thresholds_by_order.csv 2.62 dB order 6, V/H")
-    add("V-F", "ratio rises to 5.0 and the diagonal ratio to 1.79", "1.79", hi_.D60_az0_el0 / hi_.H_az0_el0, "the same, D/H")
-    add("V-F", "horizontal ratio (4.1 and 6.2 against 4.8)", "4.1", ref.H_az90_el0 / ref.H_az0_el0, "1.25 dB, H(90,0)/H(0,0)")
-    add("V-F", "horizontal ratio (4.1 and 6.2 against 4.8)", "6.2", hi_.H_az90_el0 / hi_.H_az0_el0, "2.62 dB, H(90,0)/H(0,0)")
-    for o in (6, 8):
-        lo_, up_ = order.loc[(1.25, o)], order.loc[(2.62, o)]
-        for name, meas, f in (("V/H", 6.5 / 1.6, lambda r: r.V_az0_el0 / r.H_az0_el0),
-                              ("D/H", 1.75, lambda r: r.D60_az0_el0 / r.H_az0_el0),
-                              ("H90/H0", 7.2 / 1.5, lambda r: r.H_az90_el0 / r.H_az0_el0)):
-            add("V-F", "the measured ratios remain between the two calibrations at orders 6 and 8", "1",
-                float(f(lo_) < meas < f(up_)), f"thresholds_by_order.csv, measured {name} inside the order-{o} bracket")
+    for o, p in ((4, "8.0"), (6, "6.8"), (8, "5.1")):
+        add("V-F", "horizontal at $90^\\circ$: $8.0^\\circ$, $6.8^\\circ$, and $5.1^\\circ$", p, order.loc[(1.25, o), "H_az90_el0"], f"thresholds_by_order.csv 1.25 dB order {o} H(90,0)")
+    add("V-F", "the order-6 frontal vertical threshold is \\(8.49^\\circ\\)", "8.49", order.loc[(2.62, 6), "V_az0_el0"], "thresholds_by_order.csv 2.62 dB order 6 V(0,0)")
+    add("V-F", "With \\(\\sigma_{\\mathrm{mon}}=2.62\\)~dB, the order-6", "2.62", pge["sigma_spectral_db"]["median"], "pge_population_fits.summary.json median")
     for o, p in ((4, "6.0"), (6, "4.5"), (8, "3.6")):
         add("V-F", "(frontal vertical: $6.0^\\circ$, $4.5^\\circ$, and $3.6^\\circ$", p, order.loc[(1.25, o), "V_az0_el0"], f"thresholds_by_order.csv 1.25 dB order {o} V(0,0)")
     h = order.xs(1.25, level="sigma_mon").H_az0_el0
@@ -300,6 +284,17 @@ def entries():
     add("VI", "are correlated (\\(r=-0.53\\))", "-0.53", pge["sigma_spectral_vs_prior"]["pearson_r"], "pge_population_fits.summary.json, Pearson r spectral vs prior")
     add("VI", "from \\(4.5^\\circ\\) to \\(8.5^\\circ\\) in front", "4.5", order.loc[(1.25, 6), "V_az0_el0"], "thresholds_by_order.csv 1.25 dB order 6 V(0,0)")
     add("VI", "from \\(4.5^\\circ\\) to \\(8.5^\\circ\\) in front", "8.5", order.loc[(2.62, 6), "V_az0_el0"], "thresholds_by_order.csv 2.62 dB order 6 V(0,0)")
+    cvs = json.loads((AN / "sh_cross_validation.json").read_text())
+    med = {int(k): v for k, v in cvs["median_rms_dprime"].items()}
+    t = "the order-6 fit predicts held-out cue vectors with a median rms \\(d'\\) of 2.67 (PGE 2.54, ITD 0.48, ILD 0.62)"
+    add("VI", "over the measured directions of the 34 heads", "34", cvs["heads"], "sh_cross_validation.json heads")
+    for k, p in (("rms_dprime_all", "2.67"), ("rms_dprime_pge", "2.54"), ("rms_dprime_itd", "0.48"), ("rms_dprime_ild", "0.62")):
+        add("VI", t, p, med[6][k], f"sh_cross_validation.json order 6 {k}")
+    best = min(med, key=lambda o: med[o]["rms_dprime_all"])
+    add("VI", "against 1.91 at order 15, the lowest of the orders tested (2--20)", "1.91", med[best]["rms_dprime_all"], "sh_cross_validation.json minimum over orders")
+    add("VI", "against 1.91 at order 15, the lowest of the orders tested (2--20)", "15", best, "sh_cross_validation.json order of the minimum")
+    add("VI", "the lowest of the orders tested (2--20)", "2", min(med), "sh_cross_validation.json lowest order tested")
+    add("VI", "the lowest of the orders tested (2--20)", "20", max(med), "sh_cross_validation.json highest order tested")
     ch = (bound.airm_excl_m45 / bound.airm_all - 1).abs()
     add("VI", "changes mean AIRM by at most 9\\%", "9", 100 * ch.max(), "boundary_sensitivity_cells.csv, max |excluding -45 deg / all - 1|")
     same = all((bound[bound.N == n].sort_values("airm_all").method.tolist()

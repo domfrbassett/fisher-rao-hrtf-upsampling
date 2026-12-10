@@ -1,0 +1,63 @@
+{
+ "heads": 34,
+ "n_folds": 10,
+ "band_hz": [
+  700.0,
+  16000.0
+ ],
+ "noise": {
+  "itd": 0.569,
+  "ild": 1.0,
+  "pge": 1.25
+ },
+ "median_rms_dprime": {
+  "2": {
+   "rms_dprime_all": 3.624462,
+   "rms_dprime_itd": 0.833739,
+   "rms_dprime_ild": 1.551054,
+   "rms_dprime_pge": 3.125635
+  },
+  "4": {
+   "rms_dprime_all": 3.006923,
+   "rms_dprime_itd": 0.70627,
+   "rms_dprime_ild": 0.809932,
+   "rms_dprime_pge": 2.797319
+  },
+  "6": {
+   "rms_dprime_all": 2.667987,
+   "rms_dprime_itd": 0.483772,
+   "rms_dprime_ild": 0.616218,
+   "rms_dprime_pge": 2.535147
+  },
+  "8": {
+   "rms_dprime_all": 2.433639,
+   "rms_dprime_itd": 0.405418,
+   "rms_dprime_ild": 0.536838,
+   "rms_dprime_pge": 2.328309
+  },
+  "10": {
+   "rms_dprime_all": 2.261353,
+   "rms_dprime_itd": 0.376679,
+   "rms_dprime_ild": 0.479226,
+   "rms_dprime_pge": 2.165096
+  },
+  "12": {
+   "rms_dprime_all": 2.222854,
+   "rms_dprime_itd": 0.355659,
+   "rms_dprime_ild": 0.421691,
+   "rms_dprime_pge": 2.159852
+  },
+  "15": {
+   "rms_dprime_all": 1.910834,
+   "rms_dprime_itd": 0.343902,
+   "rms_dprime_ild": 0.340728,
+   "rms_dprime_pge": 1.846089
+  },
+  "20": {
+   "rms_dprime_all": 1.998731,
+   "rms_dprime_itd": 0.390929,
+   "rms_dprime_ild": 0.286459,
+   "rms_dprime_pge": 1.929754
+  }
+ }
+}

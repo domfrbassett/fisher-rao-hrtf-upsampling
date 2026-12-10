@@ -110,29 +110,16 @@ V-E,larger quadrant-error increase for 68--78\%,78,78.0488,"the same, max",True,
 V-F,"horizontal thresholds of \(1.69^\circ\), \(3.06^\circ\), and \(6.83^\circ\)",1.69,1.68562,thresholds_summary.csv Measured H_az0_el0,True,True
 V-F,"horizontal thresholds of \(1.69^\circ\), \(3.06^\circ\), and \(6.83^\circ\)",3.06,3.06279,thresholds_summary.csv Measured H_az45_el0,True,True
 V-F,"horizontal thresholds of \(1.69^\circ\), \(3.06^\circ\), and \(6.83^\circ\)",6.83,6.829,thresholds_summary.csv Measured H_az90_el0,True,True
-V-F,ratios of 1.82 and 4.05 to the frontal value,1.82,1.81701,"H(45,0) / H(0,0)",True,True
-V-F,ratios of 1.82 and 4.05 to the frontal value,4.05,4.05132,"H(90,0) / H(0,0)",True,True
-V-F,ratios of 1.8 and 4.8~\cite{StevensonHoare2020},1.8,1.8,cited means 2.7 / 1.5,True,True
-V-F,ratios of 1.8 and 4.8~\cite{StevensonHoare2020},4.8,4.8,cited means 7.2 / 1.5,True,True
-V-F,predicted vertical threshold (\(4.47^\circ\)),4.47,4.47446,"thresholds_summary.csv Measured V(0,0)",True,True
-V-F,exceeds the horizontal one by a factor of 2.7,2.7,2.65449,"V(0,0) / H(0,0)",True,True
-V-F,grows to \(5.99^\circ\) at \(45^\circ\) elevation,5.99,5.98575,"thresholds_summary.csv Measured V(0,45)",True,True
-V-F,a ratio of 4.1~\cite{Grantham2003},4.1,4.0625,cited thresholds 6.5 / 1.6,True,True
-V-F,the tensor predicts \(2.73^\circ\),2.73,2.73343,"thresholds_summary.csv Measured D(0,0)",True,True
+V-F,vertical thresholds of \(4.47^\circ\) in front,4.47,4.47446,"thresholds_summary.csv Measured V(0,0)",True,True
+V-F,and \(5.99^\circ\) at \(45^\circ\) elevation,5.99,5.98575,"thresholds_summary.csv Measured V(0,45)",True,True
+V-F,and \(2.73^\circ\) (interquartile range,2.73,2.73343,"thresholds_summary.csv Measured D(0,0)",True,True
 V-F,(interquartile range \(2.52\)--\(2.95^\circ\) across subjects),2.52,2.51868,"thresholds_subject.csv Measured D(0,0), 25th percentile",True,True
 V-F,(interquartile range \(2.52\)--\(2.95^\circ\) across subjects),2.95,2.9503,"the same, 75th percentile",True,True
-V-F,1.62 times the horizontal threshold,1.62,1.62162,"D(0,0) / H(0,0)",True,True
-V-F,With the SONICOM estimate \(\sigma_{\mathrm{mon}}=2.62\)~dB,2.62,2.61953,pge_population_fits.summary.json median,True,True
-V-F,ratio rises to 5.0 and the diagonal ratio to 1.79,5.0,4.98914,"thresholds_by_order.csv 2.62 dB order 6, V/H",True,True
-V-F,ratio rises to 5.0 and the diagonal ratio to 1.79,1.79,1.79178,"the same, D/H",True,True
-V-F,horizontal ratio (4.1 and 6.2 against 4.8),4.1,4.05132,"1.25 dB, H(90,0)/H(0,0)",True,True
-V-F,horizontal ratio (4.1 and 6.2 against 4.8),6.2,6.23861,"2.62 dB, H(90,0)/H(0,0)",True,True
-V-F,the measured ratios remain between the two calibrations at orders 6 and 8,1,1,"thresholds_by_order.csv, measured V/H inside the order-6 bracket",True,True
-V-F,the measured ratios remain between the two calibrations at orders 6 and 8,1,1,"thresholds_by_order.csv, measured D/H inside the order-6 bracket",True,True
-V-F,the measured ratios remain between the two calibrations at orders 6 and 8,1,1,"thresholds_by_order.csv, measured H90/H0 inside the order-6 bracket",True,True
-V-F,the measured ratios remain between the two calibrations at orders 6 and 8,1,1,"thresholds_by_order.csv, measured V/H inside the order-8 bracket",True,True
-V-F,the measured ratios remain between the two calibrations at orders 6 and 8,1,1,"thresholds_by_order.csv, measured D/H inside the order-8 bracket",True,True
-V-F,the measured ratios remain between the two calibrations at orders 6 and 8,1,1,"thresholds_by_order.csv, measured H90/H0 inside the order-8 bracket",True,True
+V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $5.1^\circ$",8.0,8.04173,"thresholds_by_order.csv 1.25 dB order 4 H(90,0)",True,True
+V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $5.1^\circ$",6.8,6.829,"thresholds_by_order.csv 1.25 dB order 6 H(90,0)",True,True
+V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $5.1^\circ$",5.1,5.10501,"thresholds_by_order.csv 1.25 dB order 8 H(90,0)",True,True
+V-F,the order-6 frontal vertical threshold is \(8.49^\circ\),8.49,8.4876,"thresholds_by_order.csv 2.62 dB order 6 V(0,0)",True,True
+V-F,"With \(\sigma_{\mathrm{mon}}=2.62\)~dB, the order-6",2.62,2.61953,pge_population_fits.summary.json median,True,True
 V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $3.6^\circ$",6.0,6.0098,"thresholds_by_order.csv 1.25 dB order 4 V(0,0)",True,True
 V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $3.6^\circ$",4.5,4.47446,"thresholds_by_order.csv 1.25 dB order 6 V(0,0)",True,True
 V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $3.6^\circ$",3.6,3.55238,"thresholds_by_order.csv 1.25 dB order 8 V(0,0)",True,True
@@ -187,6 +174,15 @@ VI,uses the generic 1.25~dB spectral noise,1.25,1.25,"fisher_lib.SIGMA, primary 
 VI,are correlated (\(r=-0.53\)),-0.53,-0.534184,"pge_population_fits.summary.json, Pearson r spectral vs prior",True,True
 VI,from \(4.5^\circ\) to \(8.5^\circ\) in front,4.5,4.47446,"thresholds_by_order.csv 1.25 dB order 6 V(0,0)",True,True
 VI,from \(4.5^\circ\) to \(8.5^\circ\) in front,8.5,8.4876,"thresholds_by_order.csv 2.62 dB order 6 V(0,0)",True,True
+VI,over the measured directions of the 34 heads,34,34,sh_cross_validation.json heads,True,True
+VI,"the order-6 fit predicts held-out cue vectors with a median rms \(d'\) of 2.67 (PGE 2.54, ITD 0.48, ILD 0.62)",2.67,2.66799,sh_cross_validation.json order 6 rms_dprime_all,True,True
+VI,"the order-6 fit predicts held-out cue vectors with a median rms \(d'\) of 2.67 (PGE 2.54, ITD 0.48, ILD 0.62)",2.54,2.53515,sh_cross_validation.json order 6 rms_dprime_pge,True,True
+VI,"the order-6 fit predicts held-out cue vectors with a median rms \(d'\) of 2.67 (PGE 2.54, ITD 0.48, ILD 0.62)",0.48,0.483772,sh_cross_validation.json order 6 rms_dprime_itd,True,True
+VI,"the order-6 fit predicts held-out cue vectors with a median rms \(d'\) of 2.67 (PGE 2.54, ITD 0.48, ILD 0.62)",0.62,0.616218,sh_cross_validation.json order 6 rms_dprime_ild,True,True
+VI,"against 1.91 at order 15, the lowest of the orders tested (2--20)",1.91,1.91083,sh_cross_validation.json minimum over orders,True,True
+VI,"against 1.91 at order 15, the lowest of the orders tested (2--20)",15,15,sh_cross_validation.json order of the minimum,True,True
+VI,the lowest of the orders tested (2--20),2,2,sh_cross_validation.json lowest order tested,True,True
+VI,the lowest of the orders tested (2--20),20,20,sh_cross_validation.json highest order tested,True,True
 VI,changes mean AIRM by at most 9\%,9,8.64098,"boundary_sensitivity_cells.csv, max |excluding -45 deg / all - 1|",True,True
 VI,and no ranking,1,1,"boundary_sensitivity_cells.csv, ranking by mean AIRM unchanged at every N",True,True
 VI,FSP-AE shows at 71--96\% of directions,71,70.824,"signed_scale.csv 1 - fracMoreInfo, FSP-AE, min over N",True,True
