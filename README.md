@@ -163,7 +163,34 @@ Outputs: `results/evaluation/analysis/template_matched_rows.csv` (per subject x 
 retention level) and `template_matched_summary.csv` (medians over subjects), each for all cues and
 separately for spectral and interaural cues. The tensor files themselves are not tracked.
 
-### 5. Boundary check
+### 5. SH order
+
+`order_identifiability.py` measures, on the dense reference fields of the 34 heads of the SONICOM
+localisation dataset, the rank and conditioning of the SH basis on the measured directions, the change
+of the Fisher tensor between successive orders, the reference thresholds by order, and a ten-fold
+cross-validation of the cue difference between neighbouring measured directions:
+
+```bash
+cd scripts/cue_fields && python order_identifiability.py   # -> results/evaluation/analysis/cue_fields/order_identifiability.json
+```
+
+The evaluation at SH orders 4 to 11 reruns the signal metrics and Fisher tensors without the observer,
+storing Gram matrices at each order; split the subjects across parallel processes:
+
+```matlab
+run_evaluation("orders", [10 37 73 89 141 168 191], "evaluation_orders_w1")   % one worker
+```
+
+then
+
+```bash
+python scripts/order_sensitivity.py "results/evaluation_orders_w*"
+```
+
+writes `order_sensitivity_rows.csv`, `order_sensitivity_cells.csv`, `order_sensitivity_tau.csv` and
+`order_sensitivity_thresholds.csv` to `results/evaluation/analysis/`.
+
+### 6. Boundary check
 
 The SONICOM grid has no directions below -45 deg elevation, so the order-6 SH fit is unconstrained
 there. Two scripts check whether this edge distorts the results:

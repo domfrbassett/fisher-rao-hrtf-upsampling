@@ -22,6 +22,7 @@ def read_tensor_file(path: Path) -> dict:
         if "familyGram" in f and f["familyGram"].ndim == 5:
             # MATLAB [2,2,nDir,3 families,3 orders] -> h5py (order, family, dir, 2, 2)
             out["gram"] = np.asarray(f["familyGram"][()])
+            out["orders"] = tuple(int(o) for o in np.ravel(f["exportShOrders"][()])) if "exportShOrders" in f else ORDERS
         else:
             out["gram"] = None
         if "crossFamilyGram" in f and f["crossFamilyGram"].ndim == 5:
@@ -37,8 +38,9 @@ def read_tensor_file(path: Path) -> dict:
 
 
 def tensor_from_gram(gram: np.ndarray, order: int = 6, sigma_mon: float = SIGMA["mon"],
-                     sigma_ild: float = SIGMA["ild"], sigma_itd: float = SIGMA["itd"]) -> np.ndarray:
-    io = ORDERS.index(order)
+                     sigma_ild: float = SIGMA["ild"], sigma_itd: float = SIGMA["itd"],
+                     orders: tuple = ORDERS) -> np.ndarray:
+    io = orders.index(order)
     g = (gram[io, 0] / sigma_mon**2 + gram[io, 1] / sigma_ild**2 + gram[io, 2] / sigma_itd**2)
     return 0.5 * (g + np.swapaxes(g, -1, -2))
 

@@ -24,13 +24,17 @@ function run_evaluation(phase, subjectIds, resultsName)
 %                                         results/<name> (default
 %                                         evaluation_tensors); read by
 %                                         scripts/template_matched_sensitivity.py
+%   run_evaluation("orders", ids, name)   as "tensors", with Gram matrices at SH
+%                                         orders 4 to 11 -> results/<name>
+%                                         (default evaluation_orders); read by
+%                                         scripts/order_sensitivity.py
 %
 % The "fisher" and "perceptual" phases write to the same results folder and
 % both resume from the checkpoint, so either can be interrupted and rerun.
 % Settings are in matlab/fisher_rao_config.m.
 
     arguments
-        phase (1, 1) string {mustBeMember(phase, ["smoke", "fisher", "perceptual", "full", "tensors"])}
+        phase (1, 1) string {mustBeMember(phase, ["smoke", "fisher", "perceptual", "full", "tensors", "orders"])}
         subjectIds double = []
         resultsName (1, 1) string = "evaluation"
     end
@@ -55,6 +59,12 @@ function run_evaluation(phase, subjectIds, resultsName)
             end
             cfg = fisher_rao_config(ResultsName=resultsName, ...
                 SubjectIds=subjectIds, RunPerceptual=false);
+        case "orders"
+            if resultsName == "evaluation"
+                resultsName = "evaluation_orders";
+            end
+            cfg = fisher_rao_config(ResultsName=resultsName, ...
+                SubjectIds=subjectIds, RunPerceptual=false, ExportShOrders=4:11);
         case "full"
             assert(~isempty(subjectIds), "Pass the subject IDs for this worker.");
             cfg = fisher_rao_config(ResultsName=resultsName, ...

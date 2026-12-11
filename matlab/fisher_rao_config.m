@@ -14,6 +14,7 @@ function cfg = fisher_rao_config(options)
 %   DatasetRoot            SONICOM SOFA root (default dependencies/Sonicom_HRTFs)
 %   ComparatorRoot         RANF/FSP-AE fields, <root>/<METHOD>/N###/Sonicom_<id>.sofa
 %                          (default ml_sofas_without_node_replacement)
+%   ExportShOrders         SH orders of the stored per-family Gram matrices (default [4 6 8])
 %
 % Data convention used throughout the engine:
 %   field.r           [Ndir x 3] unit Cartesian source directions
@@ -32,6 +33,7 @@ function cfg = fisher_rao_config(options)
         options.CueBandHz (1, 1) double = 16000
         options.DatasetRoot (1, 1) string = ""
         options.ComparatorRoot (1, 1) string = ""
+        options.ExportShOrders (1, :) double {mustBeInteger, mustBePositive} = [4, 6, 8]
     end
 
     studyRoot = string(fileparts(fileparts(mfilename("fullpath"))));
@@ -135,7 +137,7 @@ function cfg = fisher_rao_config(options)
     % Per-cue-family Gram matrices J_f' J_f (and the cross terms
     % J_target' J_recon) at several SH orders, so noise-weight and SH-order
     % sensitivity analyses can be recomputed offline without re-extracting cues.
-    cfg.export.shOrders = [4, 6, 8];
+    cfg.export.shOrders = options.ExportShOrders;
 
     % AIRM numerical settings
     cfg.eta = 1e-6;                   % Fixed SPD regularisation
