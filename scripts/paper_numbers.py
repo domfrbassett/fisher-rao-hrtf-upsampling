@@ -98,6 +98,9 @@ def entries():
     gain = signed.loc[[(m, n) for m in (SH, MCA) for n in (100, 19)]].fracMoreInfo
     add("V-B", "increase the Fisher information at 72--85\\% of directions", "72", 100 * gain.min(), "signed_scale.csv fracMoreInfo, SH and MCA at N=100, 19, min")
     add("V-B", "increase the Fisher information at 72--85\\% of directions", "85", 100 * gain.max(), "the same, max")
+    ranf = signed.loc[[("RANF", n) for n in (3, 5, 19, 100)]].fracMoreInfo
+    add("V-B", "43--53\\% of directions gain information", "43", 100 * ranf.min(), "signed_scale.csv fracMoreInfo, RANF, min over N")
+    add("V-B", "43--53\\% of directions gain information", "53", 100 * ranf.max(), "the same, max")
     shape19 = 1 - dec.xs(19, level="N").scaleShare
     add("V-B", "at \\(N=19\\) (54--71\\%)", "54", 100 * shape19.min(), "airm_decomposition.csv 1 - scaleShare at N=19, min")
     add("V-B", "at \\(N=19\\) (54--71\\%)", "71", 100 * shape19.max(), "the same, max")
@@ -106,7 +109,7 @@ def entries():
     s = csv_("sensitivity_rankings.csv")
     add("V-C", "to 2.62~dB (the value estimated", "2.62", pge["sigma_spectral_db"]["median"], "pge_population_fits.summary.json median")
     for n in (19, 5, 3):
-        add("V-C", "left the complete ranking unchanged", "1", s[s.N == n].ranking.nunique(), f"sensitivity_rankings.csv, distinct rankings at N={n}")
+        add("V-C", "Neither change altered the complete ranking", "1", s[s.N == n].ranking.nunique(), f"sensitivity_rankings.csv, distinct rankings at N={n}")
     lead = s[s.N == 100].set_index("variant")[[f"mean_{m}" for m in ("RANF", "FSP_AE", NN)]]
     add("V-C", "the three leading methods remain within 0.1", "0.1", (lead.max(axis=1) - lead.min(axis=1)).max(),
         "sensitivity_rankings.csv N=100, largest spread of RANF, FSP-AE, Natural over settings (below 0.1)")
@@ -142,18 +145,20 @@ def entries():
     add("V-E", t, "1000", re.search(r"def bootstrap_subjects\(df, fn, n_boot=(\d+)\)", code).group(1), "analyse_results.py, bootstrap_subjects default (row-wise intervals)")
     add("V-E", t, "300", re.search(r"within_condition_tau\(b, col\), n_boot=(\d+)\)", code).group(1), "analyse_results.py, within-condition intervals")
     add("V-E", "The across-condition association with LSD is strong (Spearman 0.92)", "0.92", corr.loc["LSD", "cellSpearman"], "correlations.csv LSD cellSpearman")
-    add("V-E", "Kendall \\(\\tau\\) of 0.73 [0.71, 0.74]", "0.73", corr.loc["LSD", "withinTauMean"], "correlations.csv LSD withinTauMean")
+    add("V-E", "AIRM and LSD is 0.73 [0.71, 0.74]", "0.73", corr.loc["LSD", "withinTauMean"], "correlations.csv LSD withinTauMean")
     lo, hi = corr.loc["LSD", "withinTauCI"].strip("[]").split(",")
-    add("V-E", "Kendall \\(\\tau\\) of 0.73 [0.71, 0.74]", "0.71", float(lo), "correlations.csv LSD withinTauCI")
-    add("V-E", "Kendall \\(\\tau\\) of 0.73 [0.71, 0.74]", "0.74", float(hi), "the same")
-    add("V-E", "to 0.56 [0.53, 0.58] for ILD error", "0.56", corr.loc["ILD", "withinTauMean"], "correlations.csv ILD withinTauMean")
+    add("V-E", "AIRM and LSD is 0.73 [0.71, 0.74]", "0.71", float(lo), "correlations.csv LSD withinTauCI")
+    add("V-E", "AIRM and LSD is 0.73 [0.71, 0.74]", "0.74", float(hi), "the same")
+    add("V-E", "and 0.56 [0.53, 0.58] (22\\%) for ILD error", "0.56", corr.loc["ILD", "withinTauMean"], "correlations.csv ILD withinTauMean")
     lo, hi = corr.loc["ILD", "withinTauCI"].strip("[]").split(",")
-    add("V-E", "to 0.56 [0.53, 0.58] for ILD error", "0.53", float(lo), "correlations.csv ILD withinTauCI")
-    add("V-E", "to 0.56 [0.53, 0.58] for ILD error", "0.58", float(hi), "the same")
+    add("V-E", "and 0.56 [0.53, 0.58] (22\\%) for ILD error", "0.53", float(lo), "correlations.csv ILD withinTauCI")
+    add("V-E", "and 0.56 [0.53, 0.58] (22\\%) for ILD error", "0.58", float(hi), "the same")
+    add("V-E", "order about 14\\% of method pairs differently", "14", 50 * (1 - corr.loc["LSD", "withinTauMean"]), "(1 - tau)/2, correlations.csv LSD withinTauMean")
+    add("V-E", "and 0.56 [0.53, 0.58] (22\\%) for ILD error", "22", 50 * (1 - corr.loc["ILD", "withinTauMean"]), "(1 - tau)/2, correlations.csv ILD withinTauMean")
     for k, a, w in (("Relative lateral RMS", "0.95", "0.65"), ("Relative local polar RMS", "0.83", "0.56"),
                     ("Relative quadrant error", "0.75", "0.39")):
         add("V-E", "AIRM are 0.95 (lateral), 0.83 (local polar), and 0.75 (quadrant)", a, corr.loc[k, "cellSpearman"], f"correlations.csv {k} cellSpearman")
-        add("V-E", "agreement falls to 0.65, 0.56, and 0.39", w, corr.loc[k, "withinTauMean"], f"correlations.csv {k} withinTauMean")
+        add("V-E", "Kendall agreement is 0.65, 0.56, and 0.39", w, corr.loc[k, "withinTauMean"], f"correlations.csv {k} withinTauMean")
 
     # method pairs (full_evaluation_summary.csv rows, airm_decomposition.csv)
     t = "lowers LSD relative to SUpDEq-SH by 1.1, 4.3, and 2.0~dB"
@@ -223,7 +228,7 @@ def entries():
     add("V-F", "with elevational separation (10--$30^\\circ$)", "10", min(fit["elevation"]), "cue_roughness.py FIT, elevation")
     add("V-F", "with elevational separation (10--$30^\\circ$)", "30", max(fit["elevation"]), "the same")
     for cue in ("ILD", "ITD"):
-        add("V-F", "as for a differentiable field and for ILD and ITD in azimuth", "2", rough.loc[(cue, "azimuth"), "dprime2_exponent_median"], f"roughness_summary.csv {cue} azimuth exponent")
+        add("V-F", "as expected for a differentiable field and as observed for ILD and ITD in azimuth", "2", rough.loc[(cue, "azimuth"), "dprime2_exponent_median"], f"roughness_summary.csv {cue} azimuth exponent")
 
     def err(m, n):
         row = thr[(thr.method == m) & (thr.N == n)].iloc[0]
@@ -246,7 +251,7 @@ def entries():
     energy["r"] = energy.trace_sparse_fit / energy.trace_reference_order6
     for n, p in ((19, "1.4"), (100, "1.6")):
         add("VI", "(median factors 1.4 and 1.6)", p, energy[energy.N == n].r.median(), f"sparse_fit_energy.csv sparse / dense order-6 trace, N={n}, median")
-    add("VI", "raised the mean Fisher trace above that of the dense order-6 fit for every subject", "1",
+    add("VI", "raised the mean Fisher trace over the sphere above that of the dense order-6 fit for every subject", "1",
         float((energy[energy.N.isin([19, 100])].r > 1).all()), "sparse_fit_energy.csv, ratio > 1 for every subject at N=19, 100")
     add("VI", "whereas truncating the dense fit to the same order cannot raise it", "1",
         float((energy.trace_truncated_reference <= energy.trace_reference_order6 * (1 + 1e-12)).all()), "sparse_fit_energy.csv, truncated trace <= dense trace")
@@ -271,10 +276,10 @@ def entries():
     add("VI", "and quadrant error (4--47~pp)", "4", sa["Relative quadrant error"].min(), "cell_summary.csv quadrant, SH and MCA N=100, 19, min")
     add("VI", "and quadrant error (4--47~pp)", "47", sa["Relative quadrant error"].max(), "the same, max")
     st = pge["sigma_spectral_db"]
-    add("VI", "all 34 participants of the SONICOM localisation dataset", "34", pge["participants_successful"], "pge_population_fits.summary.json participants_successful")
-    add("VI", "median effective spectral noise of 2.62~dB (IQR 2.14--3.10~dB)", "2.62", st["median"], "pge_population_fits.summary.json median")
-    add("VI", "median effective spectral noise of 2.62~dB (IQR 2.14--3.10~dB)", "2.14", st["iqr"][0], "the same, 25th percentile")
-    add("VI", "median effective spectral noise of 2.62~dB (IQR 2.14--3.10~dB)", "3.10", st["iqr"][1], "the same, 75th percentile")
+    add("VI", "all 34 participants of the SONICOM Multi-Experiment Auditory Localisation Dataset", "34", pge["participants_successful"], "pge_population_fits.summary.json participants_successful")
+    add("VI", "median effective spectral noise of 2.62~dB (interquartile range 2.14--3.10~dB)", "2.62", st["median"], "pge_population_fits.summary.json median")
+    add("VI", "median effective spectral noise of 2.62~dB (interquartile range 2.14--3.10~dB)", "2.14", st["iqr"][0], "the same, 25th percentile")
+    add("VI", "median effective spectral noise of 2.62~dB (interquartile range 2.14--3.10~dB)", "3.10", st["iqr"][1], "the same, 75th percentile")
     band = re.search(r"^BAND = \(([\d.]+), ([\d.]+)\)$", (ROOT / "scripts" / "pge_calibration" / "pge.py").read_text(), re.M)
     add("VI", "with PGE features over 0.7--16~kHz", "0.7", float(band.group(1)) / 1000, "pge.py BAND, kHz")
     add("VI", "with PGE features over 0.7--16~kHz", "16", float(band.group(2)) / 1000, "the same")
@@ -282,8 +287,10 @@ def entries():
     import fisher_lib
     add("VI", "uses the generic 1.25~dB spectral noise", "1.25", fisher_lib.SIGMA["mon"], "fisher_lib.SIGMA, primary sigma_mon")
     add("VI", "are correlated (\\(r=-0.53\\))", "-0.53", pge["sigma_spectral_vs_prior"]["pearson_r"], "pge_population_fits.summary.json, Pearson r spectral vs prior")
-    add("VI", "from \\(4.5^\\circ\\) to \\(8.5^\\circ\\) in front", "4.5", order.loc[(1.25, 6), "V_az0_el0"], "thresholds_by_order.csv 1.25 dB order 6 V(0,0)")
-    add("VI", "from \\(4.5^\\circ\\) to \\(8.5^\\circ\\) in front", "8.5", order.loc[(2.62, 6), "V_az0_el0"], "thresholds_by_order.csv 2.62 dB order 6 V(0,0)")
+    add("VI", "from \\(4.5^\\circ\\) to \\(8.5^\\circ\\) vertically in front", "4.5", order.loc[(1.25, 6), "V_az0_el0"], "thresholds_by_order.csv 1.25 dB order 6 V(0,0)")
+    add("VI", "from \\(4.5^\\circ\\) to \\(8.5^\\circ\\) vertically in front", "8.5", order.loc[(2.62, 6), "V_az0_el0"], "thresholds_by_order.csv 2.62 dB order 6 V(0,0)")
+    add("VI", "from \\(6.8^\\circ\\) to \\(10.6^\\circ\\) horizontally at \\(90^\\circ\\) azimuth", "6.8", order.loc[(1.25, 6), "H_az90_el0"], "thresholds_by_order.csv 1.25 dB order 6 H(90,0)")
+    add("VI", "from \\(6.8^\\circ\\) to \\(10.6^\\circ\\) horizontally at \\(90^\\circ\\) azimuth", "10.6", order.loc[(2.62, 6), "H_az90_el0"], "thresholds_by_order.csv 2.62 dB order 6 H(90,0)")
     cvs = json.loads((AN / "sh_cross_validation.json").read_text())
     med = {int(k): v for k, v in cvs["median_rms_dprime"].items()}
     t = "the order-6 fit predicts held-out cue vectors with a median rms \\(d'\\) of 2.67 (PGE 2.54, ITD 0.48, ILD 0.62)"
