@@ -190,6 +190,7 @@ python scripts/order_sensitivity.py "results/evaluation_orders_w*"
 writes `order_sensitivity_rows.csv`, `order_sensitivity_cells.csv`, `order_sensitivity_tau.csv` and
 `order_sensitivity_thresholds.csv` to `results/evaluation/analysis/`.
 With `--sigma-mon 2.62` the same files are written with the suffix `_mon2.62`.
+The per-subject tensor files of these runs are not committed; the CSVs are.
 
 ### 6. Boundary check
 

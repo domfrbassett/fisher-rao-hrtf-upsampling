@@ -108,11 +108,43 @@ def entries():
     # robustness (sensitivity_rankings.csv)
     s = csv_("sensitivity_rankings.csv")
     add("V-C", "to 2.62~dB (the value estimated", "2.62", pge["sigma_spectral_db"]["median"], "pge_population_fits.summary.json median")
+    oc = {mon: csv_(f"order_sensitivity_cells{sfx}.csv") for mon, sfx in ((1.25, ""), (2.62, "_mon2.62"))}
+    ident = json.loads((AN / "cue_fields" / "order_identifiability.json").read_text())
+    orders = sorted(oc[1.25].order.unique())
+    add("V-C", "at every SH order from 4 to 11", "4", min(orders), "order_sensitivity_cells.csv lowest order")
+    add("V-C", "at every SH order from 4 to 11", "11", max(orders), "order_sensitivity_cells.csv highest order")
+    add("abstract", "determine (4 to 11)", "4", min(orders), "order_sensitivity_cells.csv lowest order")
+    add("abstract", "determine (4 to 11)", "11", max(orders), "order_sensitivity_cells.csv highest order")
+    full = [L for L, v in ident["orders"].items() if v["rank"] == v["n_coefficients"]]
+    add("V-C", "Order 11 is the highest at which", "11", max(int(L) for L in full), "order_identifiability.json highest full-rank order")
+    add("V-C", "determined by the 793 measured directions", "793", ident["n_directions"], "order_identifiability.json n_directions")
+    add("V-C", "none of which lies below \\(-45^\\circ\\)", "-45", ident["lowest_elevation_deg"], "order_identifiability.json lowest_elevation_deg")
+    add("V-C", "at order 12 the basis has rank 166 of 169", "166", ident["orders"]["12"]["rank"], "order_identifiability.json order 12 rank")
+    add("V-C", "at order 12 the basis has rank 166 of 169", "169", ident["orders"]["12"]["n_coefficients"], "order_identifiability.json order 12 coefficients")
+    best = pd.concat([c[c["rank"] == 1].assign(mon=m) for m, c in oc.items()])
     for n in (19, 5, 3):
-        add("V-C", "Neither change altered the complete ranking", "1", s[s.N == n].ranking.nunique(), f"sensitivity_rankings.csv, distinct rankings at N={n}")
-    lead = s[s.N == 100].set_index("variant")[[f"mean_{m}" for m in ("RANF", "FSP_AE", NN)]]
-    add("V-C", "the three leading methods remain within 0.1", "0.1", (lead.max(axis=1) - lead.min(axis=1)).max(),
-        "sensitivity_rankings.csv N=100, largest spread of RANF, FSP-AE, Natural over settings (below 0.1)")
+        b = best[best.N == n].method.unique()
+        add("V-C", "RANF has the lowest mean AIRM at \\(N=19\\), 5, and 3 at every order and both noise weights", "1",
+            int(len(b) == 1 and b[0] == "RANF"), f"order_sensitivity_cells*.csv rank 1 at N={n}, every order and weight (1 = RANF only)")
+    def holds_to(n):
+        base = oc[1.25][(oc[1.25].N == n) & (oc[1.25].order == 6)].set_index("method")["rank"]
+        ok = [o for o in orders if all((c[(c.N == n) & (c.order == o)].set_index("method")["rank"].reindex(base.index) == base).all() for c in oc.values())]
+        last = 0
+        for o in orders:
+            if o in ok:
+                last = o
+            else:
+                break
+        return last
+    add("V-C", "at every order and both weights at \\(N=3\\)", "11", holds_to(3), "order_sensitivity_cells*.csv highest order up to which the order-6 ranking holds at N=3")
+    add("V-C", "up to order 10 at \\(N=5\\)", "10", holds_to(5), "the same, N=5")
+    add("V-C", "up to order 8 at \\(N=19\\)", "8", holds_to(19), "the same, N=19")
+    c19 = oc[1.25][oc[1.25].N == 19].pivot(index="order", columns="method", values="mean")
+    add("V-C", "FSP-AE rises from 0.52 at order 4 to 1.49 at order 11", "0.52", c19.loc[4, "FSP_AE"], "order_sensitivity_cells.csv FSP-AE N=19 order 4")
+    add("V-C", "FSP-AE rises from 0.52 at order 4 to 1.49 at order 11", "1.49", c19.loc[11, "FSP_AE"], "order_sensitivity_cells.csv FSP-AE N=19 order 11")
+    add("V-C", "SUpDEq-SH stays between 0.97 and 1.05", "0.97", c19["SUpDEq_SH"].min(), "order_sensitivity_cells.csv SUpDEq-SH N=19, min over orders")
+    add("V-C", "SUpDEq-SH stays between 0.97 and 1.05", "1.05", c19["SUpDEq_SH"].max(), "the same, max")
+    add("V-C", "(FSP-AE, RANF, or SUpDEq-Natural-MCA)", "3", best[best.N == 100].method.nunique(), "order_sensitivity_cells*.csv distinct rank-1 methods at N=100")
 
     # signal and observer metrics (cell_summary.csv)
     ranf_lsd = cell.loc["RANF"].LSD
@@ -210,15 +242,16 @@ def entries():
     dq = ts[ts.method == "Measured"].D60_az0_el0.quantile([0.25, 0.75]).to_numpy()
     add("V-F", "(interquartile range \\(2.52\\)--\\(2.95^\\circ\\) across subjects)", "2.52", dq[0], "thresholds_subject.csv Measured D(0,0), 25th percentile")
     add("V-F", "(interquartile range \\(2.52\\)--\\(2.95^\\circ\\) across subjects)", "2.95", dq[1], "the same, 75th percentile")
-    for o, p in ((4, "8.0"), (6, "6.8"), (8, "5.1")):
-        add("V-F", "horizontal at $90^\\circ$: $8.0^\\circ$, $6.8^\\circ$, and $5.1^\\circ$", p, order.loc[(1.25, o), "H_az90_el0"], f"thresholds_by_order.csv 1.25 dB order {o} H(90,0)")
+    ot = csv_("order_sensitivity_thresholds.csv").set_index("order")
+    for o, p in ((4, "8.0"), (6, "6.8"), (11, "4.1")):
+        add("V-F", "horizontal at $90^\\circ$: $8.0^\\circ$, $6.8^\\circ$, and $4.1^\\circ$", p, ot.loc[o, "az90_horizontal"], f"order_sensitivity_thresholds.csv order {o} H(90,0)")
     add("V-F", "the order-6 frontal vertical threshold is \\(8.49^\\circ\\)", "8.49", order.loc[(2.62, 6), "V_az0_el0"], "thresholds_by_order.csv 2.62 dB order 6 V(0,0)")
     add("V-F", "With \\(\\sigma_{\\mathrm{mon}}=2.62\\)~dB, the order-6", "2.62", pge["sigma_spectral_db"]["median"], "pge_population_fits.summary.json median")
-    for o, p in ((4, "6.0"), (6, "4.5"), (8, "3.6")):
-        add("V-F", "(frontal vertical: $6.0^\\circ$, $4.5^\\circ$, and $3.6^\\circ$", p, order.loc[(1.25, o), "V_az0_el0"], f"thresholds_by_order.csv 1.25 dB order {o} V(0,0)")
-    h = order.xs(1.25, level="sigma_mon").H_az0_el0
-    add("V-F", "the frontal horizontal threshold is stable ($1.6$--$1.7^\\circ$)", "1.6", h.min(), "thresholds_by_order.csv 1.25 dB H(0,0), min over orders")
-    add("V-F", "the frontal horizontal threshold is stable ($1.6$--$1.7^\\circ$)", "1.7", h.max(), "the same, max")
+    for o, p in ((4, "6.0"), (6, "4.5"), (11, "2.4")):
+        add("V-F", "(frontal vertical: $6.0^\\circ$, $4.5^\\circ$, and $2.4^\\circ$", p, ot.loc[o, "az0_vertical"], f"order_sensitivity_thresholds.csv order {o} V(0,0)")
+    add("V-F", "decrease with order up to order 11 without converging", "11", ot.index.max(), "order_sensitivity_thresholds.csv highest order")
+    add("V-F", "the frontal horizontal threshold is stable ($1.5$--$1.7^\\circ$)", "1.5", ot.az0_horizontal.min(), "order_sensitivity_thresholds.csv H(0,0), min over orders 4-11")
+    add("V-F", "the frontal horizontal threshold is stable ($1.5$--$1.7^\\circ$)", "1.7", ot.az0_horizontal.max(), "the same, max")
     add("V-F", "grows approximately as $\\delta^{1.0}$", "1.0", rough.loc[("PGE", "azimuth"), "dprime2_exponent_median"], "roughness_summary.csv PGE azimuth exponent")
     add("V-F", "and $\\delta^{0.6}$ with elevational separation", "0.6", rough.loc[("PGE", "elevation"), "dprime2_exponent_median"], "roughness_summary.csv PGE elevation exponent")
     rc = (ROOT / "scripts" / "cue_fields" / "cue_roughness.py").read_text()
@@ -302,6 +335,14 @@ def entries():
     add("VI", "against 1.91 at order 15, the lowest of the orders tested (2--20)", "15", best, "sh_cross_validation.json order of the minimum")
     add("VI", "the lowest of the orders tested (2--20)", "2", min(med), "sh_cross_validation.json lowest order tested")
     add("VI", "the lowest of the orders tested (2--20)", "20", max(med), "sh_cross_validation.json highest order tested")
+    ident = json.loads((AN / "cue_fields" / "order_identifiability.json").read_text())
+    t = "the fitted cue difference departs from the measured one by a median \\(d'\\) of 1.92 at order 4 and 1.79 at order 11, against a median measured difference of 2.69"
+    add("VI", t, "1.92", ident["orders"]["4"]["neighbour_difference_cv_error_dprime_median"], "order_identifiability.json order 4")
+    add("VI", t, "1.79", ident["orders"]["11"]["neighbour_difference_cv_error_dprime_median"], "order_identifiability.json order 11")
+    add("VI", t, "2.69", ident["neighbour_difference_measured_dprime_median"], "order_identifiability.json measured")
+    add("VI", "(median separation \\(4.3^\\circ\\))", "4.3", ident["neighbour_spacing_deg_median"], "order_identifiability.json neighbour spacing")
+    add("VI", "above order 11 the gradients of the fit are not determined", "11", max(int(L) for L, v in ident["orders"].items() if v["rank"] == v["n_coefficients"]), "order_identifiability.json highest full-rank order")
+    add("VI", "extends the comparison only to order 11", "11", max(orders), "order_sensitivity_cells.csv highest order")
     ch = (bound.airm_excl_m45 / bound.airm_all - 1).abs()
     add("VI", "changes mean AIRM by at most 9\\%", "9", 100 * ch.max(), "boundary_sensitivity_cells.csv, max |excluding -45 deg / all - 1|")
     same = all((bound[bound.N == n].sort_values("airm_all").method.tolist()

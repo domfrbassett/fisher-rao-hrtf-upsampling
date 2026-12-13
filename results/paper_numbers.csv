@@ -36,10 +36,26 @@ V-B,43--53\% of directions gain information,53,52.9542,"the same, max",True,True
 V-B,at \(N=19\) (54--71\%),54,53.699,"airm_decomposition.csv 1 - scaleShare at N=19, min",True,True
 V-B,at \(N=19\) (54--71\%),71,70.6843,"the same, max",True,True
 V-C,to 2.62~dB (the value estimated,2.62,2.61953,pge_population_fits.summary.json median,True,True
-V-C,Neither change altered the complete ranking,1,1,"sensitivity_rankings.csv, distinct rankings at N=19",True,True
-V-C,Neither change altered the complete ranking,1,1,"sensitivity_rankings.csv, distinct rankings at N=5",True,True
-V-C,Neither change altered the complete ranking,1,1,"sensitivity_rankings.csv, distinct rankings at N=3",True,True
-V-C,the three leading methods remain within 0.1,0.1,0.0917001,"sensitivity_rankings.csv N=100, largest spread of RANF, FSP-AE, Natural over settings (below 0.1)",True,True
+V-C,at every SH order from 4 to 11,4,4,order_sensitivity_cells.csv lowest order,True,True
+V-C,at every SH order from 4 to 11,11,11,order_sensitivity_cells.csv highest order,True,True
+abstract,determine (4 to 11),4,4,order_sensitivity_cells.csv lowest order,True,True
+abstract,determine (4 to 11),11,11,order_sensitivity_cells.csv highest order,True,True
+V-C,Order 11 is the highest at which,11,11,order_identifiability.json highest full-rank order,True,True
+V-C,determined by the 793 measured directions,793,793,order_identifiability.json n_directions,True,True
+V-C,none of which lies below \(-45^\circ\),-45,-45,order_identifiability.json lowest_elevation_deg,True,True
+V-C,at order 12 the basis has rank 166 of 169,166,166,order_identifiability.json order 12 rank,True,True
+V-C,at order 12 the basis has rank 166 of 169,169,169,order_identifiability.json order 12 coefficients,True,True
+V-C,"RANF has the lowest mean AIRM at \(N=19\), 5, and 3 at every order and both noise weights",1,1,"order_sensitivity_cells*.csv rank 1 at N=19, every order and weight (1 = RANF only)",True,True
+V-C,"RANF has the lowest mean AIRM at \(N=19\), 5, and 3 at every order and both noise weights",1,1,"order_sensitivity_cells*.csv rank 1 at N=5, every order and weight (1 = RANF only)",True,True
+V-C,"RANF has the lowest mean AIRM at \(N=19\), 5, and 3 at every order and both noise weights",1,1,"order_sensitivity_cells*.csv rank 1 at N=3, every order and weight (1 = RANF only)",True,True
+V-C,at every order and both weights at \(N=3\),11,11,order_sensitivity_cells*.csv highest order up to which the order-6 ranking holds at N=3,True,True
+V-C,up to order 10 at \(N=5\),10,10,"the same, N=5",True,True
+V-C,up to order 8 at \(N=19\),8,8,"the same, N=19",True,True
+V-C,FSP-AE rises from 0.52 at order 4 to 1.49 at order 11,0.52,0.517786,order_sensitivity_cells.csv FSP-AE N=19 order 4,True,True
+V-C,FSP-AE rises from 0.52 at order 4 to 1.49 at order 11,1.49,1.48544,order_sensitivity_cells.csv FSP-AE N=19 order 11,True,True
+V-C,SUpDEq-SH stays between 0.97 and 1.05,0.97,0.969016,"order_sensitivity_cells.csv SUpDEq-SH N=19, min over orders",True,True
+V-C,SUpDEq-SH stays between 0.97 and 1.05,1.05,1.04857,"the same, max",True,True
+V-C,"(FSP-AE, RANF, or SUpDEq-Natural-MCA)",3,3,order_sensitivity_cells*.csv distinct rank-1 methods at N=100,True,True
 V-D,(2.8--4.2~dB over 20~Hz--16~kHz),2.8,2.78836,"cell_summary.csv LSD, RANF, min over N",True,True
 V-D,(2.8--4.2~dB over 20~Hz--16~kHz),4.2,4.23319,"the same, max",True,True
 V-D,increases only from 3.9 to 4.9~dB,3.9,3.88011,"cell_summary.csv LSD, FSP-AE N=100",True,True
@@ -119,16 +135,17 @@ V-F,and \(5.99^\circ\) at \(45^\circ\) elevation,5.99,5.98575,"thresholds_summar
 V-F,and \(2.73^\circ\) (interquartile range,2.73,2.73343,"thresholds_summary.csv Measured D(0,0)",True,True
 V-F,(interquartile range \(2.52\)--\(2.95^\circ\) across subjects),2.52,2.51868,"thresholds_subject.csv Measured D(0,0), 25th percentile",True,True
 V-F,(interquartile range \(2.52\)--\(2.95^\circ\) across subjects),2.95,2.9503,"the same, 75th percentile",True,True
-V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $5.1^\circ$",8.0,8.04173,"thresholds_by_order.csv 1.25 dB order 4 H(90,0)",True,True
-V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $5.1^\circ$",6.8,6.829,"thresholds_by_order.csv 1.25 dB order 6 H(90,0)",True,True
-V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $5.1^\circ$",5.1,5.10501,"thresholds_by_order.csv 1.25 dB order 8 H(90,0)",True,True
+V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $4.1^\circ$",8.0,8.04173,"order_sensitivity_thresholds.csv order 4 H(90,0)",True,True
+V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $4.1^\circ$",6.8,6.829,"order_sensitivity_thresholds.csv order 6 H(90,0)",True,True
+V-F,"horizontal at $90^\circ$: $8.0^\circ$, $6.8^\circ$, and $4.1^\circ$",4.1,4.08033,"order_sensitivity_thresholds.csv order 11 H(90,0)",True,True
 V-F,the order-6 frontal vertical threshold is \(8.49^\circ\),8.49,8.4876,"thresholds_by_order.csv 2.62 dB order 6 V(0,0)",True,True
 V-F,"With \(\sigma_{\mathrm{mon}}=2.62\)~dB, the order-6",2.62,2.61953,pge_population_fits.summary.json median,True,True
-V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $3.6^\circ$",6.0,6.0098,"thresholds_by_order.csv 1.25 dB order 4 V(0,0)",True,True
-V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $3.6^\circ$",4.5,4.47446,"thresholds_by_order.csv 1.25 dB order 6 V(0,0)",True,True
-V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $3.6^\circ$",3.6,3.55238,"thresholds_by_order.csv 1.25 dB order 8 V(0,0)",True,True
-V-F,the frontal horizontal threshold is stable ($1.6$--$1.7^\circ$),1.6,1.57826,"thresholds_by_order.csv 1.25 dB H(0,0), min over orders",True,True
-V-F,the frontal horizontal threshold is stable ($1.6$--$1.7^\circ$),1.7,1.68993,"the same, max",True,True
+V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $2.4^\circ$",6.0,6.0098,"order_sensitivity_thresholds.csv order 4 V(0,0)",True,True
+V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $2.4^\circ$",4.5,4.47446,"order_sensitivity_thresholds.csv order 6 V(0,0)",True,True
+V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $2.4^\circ$",2.4,2.41551,"order_sensitivity_thresholds.csv order 11 V(0,0)",True,True
+V-F,decrease with order up to order 11 without converging,11,11,order_sensitivity_thresholds.csv highest order,True,True
+V-F,the frontal horizontal threshold is stable ($1.5$--$1.7^\circ$),1.5,1.52392,"order_sensitivity_thresholds.csv H(0,0), min over orders 4-11",True,True
+V-F,the frontal horizontal threshold is stable ($1.5$--$1.7^\circ$),1.7,1.69921,"the same, max",True,True
 V-F,grows approximately as $\delta^{1.0}$,1.0,0.972948,roughness_summary.csv PGE azimuth exponent,True,True
 V-F,and $\delta^{0.6}$ with elevational separation,0.6,0.559981,roughness_summary.csv PGE elevation exponent,True,True
 V-F,with azimuthal separation $\delta$ (5--$20^\circ$),5,5,"cue_roughness.py FIT, azimuth",True,True
@@ -189,6 +206,12 @@ VI,"against 1.91 at order 15, the lowest of the orders tested (2--20)",1.91,1.91
 VI,"against 1.91 at order 15, the lowest of the orders tested (2--20)",15,15,sh_cross_validation.json order of the minimum,True,True
 VI,the lowest of the orders tested (2--20),2,2,sh_cross_validation.json lowest order tested,True,True
 VI,the lowest of the orders tested (2--20),20,20,sh_cross_validation.json highest order tested,True,True
+VI,"the fitted cue difference departs from the measured one by a median \(d'\) of 1.92 at order 4 and 1.79 at order 11, against a median measured difference of 2.69",1.92,1.91872,order_identifiability.json order 4,True,True
+VI,"the fitted cue difference departs from the measured one by a median \(d'\) of 1.92 at order 4 and 1.79 at order 11, against a median measured difference of 2.69",1.79,1.7873,order_identifiability.json order 11,True,True
+VI,"the fitted cue difference departs from the measured one by a median \(d'\) of 1.92 at order 4 and 1.79 at order 11, against a median measured difference of 2.69",2.69,2.68921,order_identifiability.json measured,True,True
+VI,(median separation \(4.3^\circ\)),4.3,4.32978,order_identifiability.json neighbour spacing,True,True
+VI,above order 11 the gradients of the fit are not determined,11,11,order_identifiability.json highest full-rank order,True,True
+VI,extends the comparison only to order 11,11,11,order_sensitivity_cells.csv highest order,True,True
 VI,changes mean AIRM by at most 9\%,9,8.64098,"boundary_sensitivity_cells.csv, max |excluding -45 deg / all - 1|",True,True
 VI,and no ranking,1,1,"boundary_sensitivity_cells.csv, ranking by mean AIRM unchanged at every N",True,True
 VI,FSP-AE shows at 71--96\% of directions,71,70.824,"signed_scale.csv 1 - fracMoreInfo, FSP-AE, min over N",True,True
