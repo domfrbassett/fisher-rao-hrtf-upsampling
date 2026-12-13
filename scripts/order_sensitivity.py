@@ -2,7 +2,9 @@
 
 Reads the per-subject tensor files of one or more runs (default results/evaluation_orders*, written by
 run_evaluation("orders", ...)); a subject found in several runs is taken from the last. Tensors are
-recomputed from the per-family Gram matrices at sigma_mon = 1.25 dB.
+recomputed from the per-family Gram matrices at sigma_mon = 1.25 dB, or at --sigma-mon, which adds the
+suffix _mon<value> to the output names.
+Usage: python scripts/order_sensitivity.py ["results/evaluation_orders_w*" ...] [--sigma-mon 2.62]
 
 Outputs (results/evaluation/analysis/):
   order_sensitivity_rows.csv        mean AIRM per subject x method x retention level x order
@@ -12,8 +14,8 @@ Outputs (results/evaluation/analysis/):
 """
 from __future__ import annotations
 
+import argparse
 import re
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -40,14 +42,14 @@ def nearest(azel, az, el):
     return int(np.argmin(np.hypot(azel[:, 0] - az, azel[:, 1] - el)))
 
 
-def main(patterns):
+def main(patterns, sigma_mon=F.SIGMA["mon"]):
     rows, thr = [], []
     for sid, d in subject_folders(patterns).items():
         ref = F.read_tensor_file(d / "reference_metric_tensor.mat")
         orders = ref["orders"]
         front, side = nearest(ref["azel"], 0, 0), nearest(ref["azel"], 90, 0)
         for o in orders:
-            g = F.tensor_from_gram(ref["gram"], o, orders=orders)
+            g = F.tensor_from_gram(ref["gram"], o, sigma_mon, orders=orders)
             thr.append({"subjectId": sid, "order": o,
                         "az0_horizontal": float(F.threshold_deg(g[front], np.array([1.0, 0.0]))),
                         "az0_vertical": float(F.threshold_deg(g[front], np.array([0.0, 1.0]))),
@@ -60,8 +62,8 @@ def main(patterns):
             if rec["gram"] is None:
                 continue
             for o in orders:
-                g = F.tensor_from_gram(ref["gram"], o, orders=orders)
-                gh = F.tensor_from_gram(rec["gram"], o, orders=rec["orders"])
+                g = F.tensor_from_gram(ref["gram"], o, sigma_mon, orders=orders)
+                gh = F.tensor_from_gram(rec["gram"], o, sigma_mon, orders=rec["orders"])
                 rows.append({"subjectId": sid, "method": m["method"], "N": int(m["n"]), "order": o,
                              "meanAIRM": float(F.airm(g, gh).mean())})
     rows = pd.DataFrame(rows)
@@ -74,12 +76,17 @@ def main(patterns):
         tau.append({"N": n, "order": o, "kendall_tau_vs_order6": float(kendalltau(base, cur).statistic),
                     "same_ranking_as_order6": bool((base.rank() == cur.rank()).all())})
     OUT.mkdir(parents=True, exist_ok=True)
-    rows.to_csv(OUT / "order_sensitivity_rows.csv", index=False)
-    cells.to_csv(OUT / "order_sensitivity_cells.csv", index=False)
-    pd.DataFrame(tau).to_csv(OUT / "order_sensitivity_tau.csv", index=False)
+    sfx = "" if sigma_mon == F.SIGMA["mon"] else f"_mon{sigma_mon:g}"
+    rows.to_csv(OUT / f"order_sensitivity_rows{sfx}.csv", index=False)
+    cells.to_csv(OUT / f"order_sensitivity_cells{sfx}.csv", index=False)
+    pd.DataFrame(tau).to_csv(OUT / f"order_sensitivity_tau{sfx}.csv", index=False)
     pd.DataFrame(thr).groupby("order").median().drop(columns="subjectId").reset_index().to_csv(
-        OUT / "order_sensitivity_thresholds.csv", index=False)
+        OUT / f"order_sensitivity_thresholds{sfx}.csv", index=False)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["results/evaluation_orders*"])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("patterns", nargs="*", default=["results/evaluation_orders*"])
+    ap.add_argument("--sigma-mon", type=float, default=F.SIGMA["mon"])
+    a = ap.parse_args()
+    main(a.patterns, a.sigma_mon)
