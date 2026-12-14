@@ -1,8 +1,8 @@
 function upsamplers = initialise_upsampling_methods(cfg)
-% The six reported methods. The distributed SUpDEq MCA demo defines MCA as
+% The upsampling methods. The distributed SUpDEq MCA demo defines MCA as
 % SUpDEq preprocessing, SH interpolation, and magnitude correction with
-% unlimited boost; the NN and Bary variants use a 6 dB boost limit. RANF and
-% FSP-AE are read from their exported SOFA files.
+% unlimited boost; the NN and Bary variants use a 6 dB boost limit. RANF,
+% FSP-AE and HRIR-Former are read from their exported SOFA files.
 
     upsamplers = repmat(struct( ...
         "name", "", "preprocessing", "", "interpolation", "", ...
@@ -36,6 +36,9 @@ function upsamplers = initialise_upsampling_methods(cfg)
             case "FSP_AE"
                 upsamplers(iMethod).preprocessing = "ExternalSOFA";
                 upsamplers(iMethod).interpolation = "FSP_AE";
+            case "HRIR_Former"
+                upsamplers(iMethod).preprocessing = "ExternalSOFA";
+                upsamplers(iMethod).interpolation = "HRIR_Former";
             otherwise
                 error("Unrecognised interpolation method: %s", methodName);
         end

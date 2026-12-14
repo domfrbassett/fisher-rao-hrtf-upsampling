@@ -52,3 +52,4 @@ ml_comparator_research/**/work/
 ml_comparator_research/**/__pycache__/
 ml_comparator_research/**/outputs/*
 !ml_comparator_research/comparator_protocol/outputs/hu_hrtfformer_protocol.json
+ml_comparator_research/hrir_former/work/
