@@ -5,7 +5,7 @@ released model (`model_joint.py`), loss (`loss.py`) and data loader, which are i
 checkout of that repository. The released code has no training script; the optimiser settings, epoch
 count and steps per epoch are those stored in the released checkpoints (see `train_hrir_former.py`).
 
-- `prepare_hrir_former_data.py`: shared-protocol subjects (subject 203 excluded) and retained-direction
+- `prepare_hrir_former_data.py`: shared-protocol subjects and retained-direction
   indices as one MAT file in the layout of the released loader, positions as Cartesian unit vectors.
 - `train_hrir_former.py reproduce`: the authors' data file, split and known-direction mask, to compare
   with the released checkpoints.

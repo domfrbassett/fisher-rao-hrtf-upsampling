@@ -2,7 +2,7 @@
 
 Fields: HRIR_L_meas, HRIR_R_meas (directions x samples x subjects), POS_meas (directions x 3 x subjects,
 Cartesian unit vectors), subject_ids, train_subject_ids, test_subject_ids, retained_<N> (zero-based
-direction indices of the shared masks). Subject 203 is excluded.
+direction indices of the shared masks).
 Usage: python prepare_hrir_former_data.py --sofa-root <SONICOM_ROOT> [--protocol <json>] [--out <mat>]
 """
 from __future__ import annotations
@@ -17,7 +17,6 @@ from scipy.io import savemat
 
 HERE = Path(__file__).resolve().parent
 PROTOCOL = HERE.parent / "comparator_protocol" / "outputs" / "hu_hrtfformer_protocol.json"
-EXCLUDED = {203}
 
 
 def unit_vectors(source_position_deg):
@@ -32,8 +31,8 @@ def main():
     ap.add_argument("--out", type=Path, default=HERE / "work" / "sonicom_protocol.mat")
     a = ap.parse_args()
     proto = json.loads(a.protocol.read_text())
-    train = [s for s in proto["trainSubjectIds"] if s not in EXCLUDED]
-    test = [s for s in proto["testSubjectIds"] if s not in EXCLUDED]
+    train = list(proto["trainSubjectIds"])
+    test = list(proto["testSubjectIds"])
     ids = sorted(train + test)
     hl, hr, pos, grid = [], [], [], None
     for sid in ids:
