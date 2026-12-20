@@ -1,7 +1,7 @@
-# Evaluating Spatial Discriminability Preservation in HRTF Upsampling Using Fisher Information
+# Fisher Information as a Measure of Spatial Discriminability in HRTF Upsampling
 
-Code, results and manuscript for the paper *Evaluating Spatial Discriminability Preservation in
-HRTF Upsampling Using Fisher Information*.
+Code, results and manuscript for the paper *Fisher Information as a Measure of Spatial
+Discriminability in HRTF Upsampling*.
 
 ![Median CRB ellipses](paper/figures/median_crb_ellipses.png)
 
