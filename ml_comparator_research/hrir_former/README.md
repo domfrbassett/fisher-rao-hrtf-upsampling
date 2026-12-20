@@ -12,6 +12,8 @@ count and steps per epoch are those stored in the released checkpoints (see `tra
 - `train_hrir_former.py protocol`: the shared-protocol training subjects and retained directions; each
   subject is normalised by its peak magnitude over the retained directions (the released loader uses
   the peak over the missing directions).
+- `compare_reproduction.py`: the authors' metrics for a reproduced and the released checkpoint on the
+  subjects their training split holds out and on those their test script uses.
 - `export_hrir_former_sofas.py`: test-subject reconstructions at every direction, without retained-node
   replacement, as `<out-root>/HRIR_Former/N###/Sonicom_<id>.sofa`.
 
