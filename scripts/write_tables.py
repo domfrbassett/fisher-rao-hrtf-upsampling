@@ -17,10 +17,10 @@ TABLES = ROOT / "paper" / "tables"
 LABELS = {
     "SUpDEq_SH": "SUpDEq-SH", "SUpDEq_MCA": "SUpDEq-MCA",
     "SUpDEq_NN_MCA_6dB": "SUpDEq-Natural-MCA", "SUpDEq_Bary_MCA_6dB": "SUpDEq-Bary-MCA",
-    "RANF": "RANF", "FSP_AE": "FSP-AE",
+    "RANF": "RANF", "FSP_AE": "FSP-AE", "HRIR_Former": "HRIR-Former",
 }
 SHORT = {"SUpDEq_SH": "SH", "SUpDEq_MCA": "MCA", "SUpDEq_NN_MCA_6dB": "Nat",
-         "SUpDEq_Bary_MCA_6dB": "Bary", "RANF": "RANF", "FSP_AE": "FSP"}
+         "SUpDEq_Bary_MCA_6dB": "Bary", "RANF": "RANF", "FSP_AE": "FSP", "HRIR_Former": "HF"}
 
 
 METRIC_NAMES = {"Relative lateral RMS": "Lateral RMS", "Relative local polar RMS": "Local polar RMS",
@@ -88,11 +88,14 @@ def threshold_table() -> None:
 
 def sensitivity_table() -> None:
     s = pd.read_csv(ANALYSIS / "sensitivity_rankings.csv")
+    collapsed = any(s[s.N == n].ranking.nunique() == 1 for n in (100, 19, 5, 3))
+    abbrev = "; ".join(f"{v}: {LABELS[k]}" for k, v in SHORT.items() if v != LABELS[k])
     lines = [
         r"\begin{table}[!t]", r"\centering",
         r"\caption{Method ranking by cohort-mean AIRM (best first) under the primary settings and under changes "
         r"to the SH order of the cue fit and to the spectral noise weight, over the methods applicable at each "
-        r"retention level. All settings: the ranking is identical under all four.}",
+        r"retention level" + (". All settings: the ranking is identical under all four" if collapsed else "")
+        + f". {abbrev}.}}",
         r"\label{tab:sensitivity}", r"\scriptsize", r"\setlength{\tabcolsep}{2.5pt}",
         r"\begin{tabular}{rll}", r"\toprule", r"$N$ & Setting & Ranking \\", r"\midrule",
     ]

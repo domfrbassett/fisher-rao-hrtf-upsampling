@@ -32,6 +32,7 @@ METHOD_ORDER = [
     "SUpDEq_Bary_MCA_6dB",
     "RANF",
     "FSP_AE",
+    "HRIR_Former",
 ]
 
 METHOD_LABELS = {
@@ -41,6 +42,7 @@ METHOD_LABELS = {
     "SUpDEq_Bary_MCA_6dB": "SUpDEq-Bary-MCA",
     "RANF": "RANF",
     "FSP_AE": "FSP-AE",
+    "HRIR_Former": "HRIR-Former",
 }
 
 RETENTION_ORDER = [100, 19, 5, 3]
@@ -281,7 +283,7 @@ def bayesian_distribution_boxplots(df: pd.DataFrame) -> None:
                 holder.set_ylabel(label, labelpad=26)
     handles = [Patch(facecolor=method_colours[m], alpha=0.86, label=METHOD_LABELS[m])
                for m in METHOD_ORDER]
-    fig.legend(handles=handles, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.55, 1.0))
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.55, 0.99))
     fig.savefig(FIG_DIR / "bayesian_subject_boxplots.pdf", dpi=300, bbox_inches="tight", pad_inches=0.03)
     plt.close(fig)
 

@@ -16,7 +16,8 @@ ETA = 1e-6
 ORDERS = (4, 6, 8)
 
 
-def read_tensor_file(path: Path) -> dict:
+def read_tensor_file(path: Path, all_orders: bool = False) -> dict:
+    """Gram and cross arrays are reduced to ORDERS unless all_orders is set."""
     with h5py.File(path, "r") as f:
         out = {}
         if "familyGram" in f and f["familyGram"].ndim == 5:
@@ -34,12 +35,19 @@ def read_tensor_file(path: Path) -> dict:
             out["airm"] = np.asarray(f["airmByDirection"][()]).ravel()
         out["azel"] = np.asarray(f["coordinatesAzimuthElevationDeg"][()]).T
         out["cart"] = np.asarray(f["coordinatesCartesian"][()]).T
+    if not all_orders and out["gram"] is not None and out["orders"] != ORDERS:
+        idx = [out["orders"].index(o) for o in ORDERS]
+        out["gram"] = out["gram"][idx]
+        if "cross" in out:
+            out["cross"] = out["cross"][idx]
+        out["orders"] = ORDERS
     return out
 
 
 def tensor_from_gram(gram: np.ndarray, order: int = 6, sigma_mon: float = SIGMA["mon"],
                      sigma_ild: float = SIGMA["ild"], sigma_itd: float = SIGMA["itd"],
                      orders: tuple = ORDERS) -> np.ndarray:
+    assert gram.shape[0] == len(orders)
     io = orders.index(order)
     g = (gram[io, 0] / sigma_mon**2 + gram[io, 1] / sigma_ild**2 + gram[io, 2] / sigma_itd**2)
     return 0.5 * (g + np.swapaxes(g, -1, -2))
@@ -48,6 +56,7 @@ def tensor_from_gram(gram: np.ndarray, order: int = 6, sigma_mon: float = SIGMA[
 def cross_from_gram(cross: np.ndarray, order: int = 6, sigma_mon: float = SIGMA["mon"],
                     sigma_ild: float = SIGMA["ild"], sigma_itd: float = SIGMA["itd"]) -> np.ndarray:
     """Noise-weighted cross tensor J_target' Sigma^-1 J_recon (not symmetrised)."""
+    assert cross.shape[0] == len(ORDERS)
     io = ORDERS.index(order)
     return cross[io, 0] / sigma_mon**2 + cross[io, 1] / sigma_ild**2 + cross[io, 2] / sigma_itd**2
 

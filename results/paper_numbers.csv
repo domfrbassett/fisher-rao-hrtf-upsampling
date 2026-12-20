@@ -1,20 +1,31 @@
 location,text,printed,stored,source,in_paper,rounds_to_printed
-V-A,Of the 984 subject,984,984,"full_evaluation_summary.csv, rows",True,True
+V-A,"Of the 1,148 subject",1148,1148,"full_evaluation_summary.csv, rows",True,True
+V-A,"four retention levels, seven methods",7,7,"the same, methods",True,True
 V-A,"(41 subjects, four retention levels",41,41,"the same, subjects",True,True
 V-A,164 are not applicable,164,164,"the same, status not_applicable",True,True
-V-A,"The remaining 820, across 20 method",820,820,"the same, status completed",True,True
-V-A,"The remaining 820, across 20 method",20,20,"the same, method x N cells with completed rows",True,True
+V-A,"The remaining 984, across 24 method",984,984,"the same, status completed",True,True
+V-A,"The remaining 984, across 24 method",24,24,"the same, method x N cells with completed rows",True,True
 V-A,none contained non-finite,0,0,"the same, nonFiniteDirections summed",True,True
-V-B,"(0.55, 0.66, and 0.68), followed in each case by FSP-AE (0.67, 0.89, and 0.96)",0.55,0.554175,"cell_summary.csv meanAIRM, RANF N=19",True,True
-V-B,"(0.55, 0.66, and 0.68), followed in each case by FSP-AE (0.67, 0.89, and 0.96)",0.66,0.661204,"cell_summary.csv meanAIRM, RANF N=5",True,True
-V-B,"(0.55, 0.66, and 0.68), followed in each case by FSP-AE (0.67, 0.89, and 0.96)",0.68,0.676731,"cell_summary.csv meanAIRM, RANF N=3",True,True
-V-B,"(0.55, 0.66, and 0.68), followed in each case by FSP-AE (0.67, 0.89, and 0.96)",0.67,0.674431,"cell_summary.csv meanAIRM, FSP_AE N=19",True,True
-V-B,"(0.55, 0.66, and 0.68), followed in each case by FSP-AE (0.67, 0.89, and 0.96)",0.89,0.888796,"cell_summary.csv meanAIRM, FSP_AE N=5",True,True
-V-B,"(0.55, 0.66, and 0.68), followed in each case by FSP-AE (0.67, 0.89, and 0.96)",0.96,0.956462,"cell_summary.csv meanAIRM, FSP_AE N=3",True,True
+V-B,"RANF gives the lowest mean AIRM at \(N=19\), \(N=5\), and \(N=3\) (0.55, 0.66, and 0.68)",0.55,0.554175,"cell_summary.csv meanAIRM, RANF N=19",True,True
+V-B,"RANF gives the lowest mean AIRM at \(N=19\), \(N=5\), and \(N=3\) (0.55, 0.66, and 0.68)",1,1,"cell_summary.csv, RANF lowest meanAIRM at N=19",True,True
+V-B,"RANF gives the lowest mean AIRM at \(N=19\), \(N=5\), and \(N=3\) (0.55, 0.66, and 0.68)",0.66,0.661204,"cell_summary.csv meanAIRM, RANF N=5",True,True
+V-B,"RANF gives the lowest mean AIRM at \(N=19\), \(N=5\), and \(N=3\) (0.55, 0.66, and 0.68)",1,1,"cell_summary.csv, RANF lowest meanAIRM at N=5",True,True
+V-B,"RANF gives the lowest mean AIRM at \(N=19\), \(N=5\), and \(N=3\) (0.55, 0.66, and 0.68)",0.68,0.676731,"cell_summary.csv meanAIRM, RANF N=3",True,True
+V-B,"RANF gives the lowest mean AIRM at \(N=19\), \(N=5\), and \(N=3\) (0.55, 0.66, and 0.68)",1,1,"cell_summary.csv, RANF lowest meanAIRM at N=3",True,True
+V-B,It is followed by FSP-AE at \(N=19\) (0.67),0.67,0.674431,"cell_summary.csv meanAIRM, FSP-AE N=19",True,True
+V-B,It is followed by FSP-AE at \(N=19\) (0.67),1,1,"cell_summary.csv, FSP-AE second at N=19",True,True
+V-B,"by FSP-AE and HRIR-Former, which are close, at \(N=5\) (0.89 and 0.90)",0.89,0.888796,"cell_summary.csv meanAIRM, FSP-AE N=5",True,True
+V-B,"by FSP-AE and HRIR-Former, which are close, at \(N=5\) (0.89 and 0.90)",0.90,0.900465,"cell_summary.csv meanAIRM, HRIR-Former N=5",True,True
+V-B,"by FSP-AE and HRIR-Former, which are close, at \(N=5\) (0.89 and 0.90)",1,1,"cell_summary.csv, FSP-AE and HRIR-Former second and third at N=5",True,True
+V-B,"by HRIR-Former at \(N=3\) (0.89, against 0.96 for FSP-AE)",0.89,0.891972,"cell_summary.csv meanAIRM, HRIR-Former N=3",True,True
+V-B,"by HRIR-Former at \(N=3\) (0.89, against 0.96 for FSP-AE)",0.96,0.956462,"cell_summary.csv meanAIRM, FSP-AE N=3",True,True
+V-B,"by HRIR-Former at \(N=3\) (0.89, against 0.96 for FSP-AE)",1,1,"cell_summary.csv, HRIR-Former second at N=3",True,True
 V-B,"effectively tied (0.476, 0.476, and 0.477)",0.476,0.475805,"cell_summary.csv meanAIRM, SUpDEq_NN_MCA_6dB N=100",True,True
 V-B,"effectively tied (0.476, 0.476, and 0.477)",0.476,0.475904,"cell_summary.csv meanAIRM, FSP_AE N=100",True,True
 V-B,"effectively tied (0.476, 0.476, and 0.477)",0.477,0.477168,"cell_summary.csv meanAIRM, RANF N=100",True,True
-V-B,SUpDEq-Bary-MCA follows at 0.58,0.58,0.580699,"cell_summary.csv meanAIRM, Bary N=100",True,True
+V-B,SUpDEq-Bary-MCA and HRIR-Former follow at 0.58 and 0.66,0.58,0.580699,"cell_summary.csv meanAIRM, Bary N=100",True,True
+V-B,SUpDEq-Bary-MCA and HRIR-Former follow at 0.58 and 0.66,0.66,0.663552,"cell_summary.csv meanAIRM, HRIR-Former N=100",True,True
+V-B,SUpDEq-Bary-MCA and HRIR-Former follow at 0.58 and 0.66,1,1,"cell_summary.csv, Bary and HRIR-Former fourth and fifth at N=100",True,True
 V-B,mean AIRM values of 6.6 and 7.6,6.6,6.59101,"cell_summary.csv meanAIRM, SH N=3",True,True
 V-B,mean AIRM values of 6.6 and 7.6,7.6,7.56217,"cell_summary.csv meanAIRM, MCA N=3",True,True
 V-B,median pointwise discrepancy is 6.3 and 7.2,6.3,6.27853,"cell_summary.csv medianDirectionAIRM, SH N=3",True,True
@@ -22,44 +33,58 @@ V-B,median pointwise discrepancy is 6.3 and 7.2,7.2,7.2269,"cell_summary.csv med
 V-B,only 2.9\% of directions are near-singular,2.9,2.90038,"cell_summary.csv nearFloorProportion, SUpDEq_SH N=3",True,True
 V-B,only 2.9\% of directions are near-singular,2.9,2.90038,"cell_summary.csv nearFloorProportion, SUpDEq_MCA N=3",True,True
 V-B,No other condition contains near-singular directions,0,0,"cell_summary.csv nearFloorProportion, max over other cells",True,True
-V-B,orientation errors of 7--14,7,7.22862,"cell_summary.csv orientationDeg, min over RANF, FSP-AE, Natural, Bary",True,True
-V-B,orientation errors of 7--14,14,14.2635,"the same, max",True,True
+V-B,orientation errors of 7--14,7,7.22862,"cell_summary.csv orientationDeg, min over RANF, FSP-AE, HRIR-Former, Natural, Bary",True,True
+V-B,orientation errors of 7--14,14,14.3858,"the same, max",True,True
 V-B,rotate the principal axes by 16--22,16,16.2824,"cell_summary.csv orientationDeg, SH and MCA at N>=5, min",True,True
 V-B,rotate the principal axes by 16--22,22,22.1388,"the same, max",True,True
 V-B,from \(-0.24\) at \(N=100\),-0.24,-0.242195,"signed_scale.csv, FSP-AE N=100",True,True
 V-B,to \(-0.93\) at \(N=3\),-0.93,-0.931474,"signed_scale.csv, FSP-AE N=3",True,True
 V-B,\(e^{0.93/2}\approx1.6\),1.6,1.59319,"exp(-signedLogDet/2), FSP-AE N=3",True,True
+V-B,(\(-0.35\) to \(-0.39\)),-0.35,-0.352829,"signed_scale.csv signedLogDet, HRIR-Former, max over N",True,True
+V-B,(\(-0.35\) to \(-0.39\)),-0.39,-0.392134,"the same, min",True,True
 V-B,increase the Fisher information at 72--85\% of directions,72,71.9189,"signed_scale.csv fracMoreInfo, SH and MCA at N=100, 19, min",True,True
 V-B,increase the Fisher information at 72--85\% of directions,85,84.7446,"the same, max",True,True
 V-B,43--53\% of directions gain information,43,43.3058,"signed_scale.csv fracMoreInfo, RANF, min over N",True,True
 V-B,43--53\% of directions gain information,53,52.9542,"the same, max",True,True
 V-B,at \(N=19\) (54--71\%),54,53.699,"airm_decomposition.csv 1 - scaleShare at N=19, min",True,True
-V-B,at \(N=19\) (54--71\%),71,70.6843,"the same, max",True,True
+V-B,at \(N=19\) (54--71\%),71,70.9493,"the same, max",True,True
 V-C,to 2.62~dB (the value estimated,2.62,2.61953,pge_population_fits.summary.json median,True,True
 V-C,at every SH order from 4 to 11,4,4,order_sensitivity_cells.csv lowest order,True,True
 V-C,at every SH order from 4 to 11,11,11,order_sensitivity_cells.csv highest order,True,True
-abstract,determine (4 to 11),4,4,order_sensitivity_cells.csv lowest order,True,True
-abstract,determine (4 to 11),11,11,order_sensitivity_cells.csv highest order,True,True
 V-C,Order 11 is the highest at which,11,11,order_identifiability.json highest full-rank order,True,True
 V-C,determined by the 793 measured directions,793,793,order_identifiability.json n_directions,True,True
 V-C,none of which lies below \(-45^\circ\),-45,-45,order_identifiability.json lowest_elevation_deg,True,True
 V-C,at order 12 the basis has rank 166 of 169,166,166,order_identifiability.json order 12 rank,True,True
 V-C,at order 12 the basis has rank 166 of 169,169,169,order_identifiability.json order 12 coefficients,True,True
-V-C,"RANF has the lowest mean AIRM at \(N=19\), 5, and 3 at every order and both noise weights",1,1,"order_sensitivity_cells*.csv rank 1 at N=19, every order and weight (1 = RANF only)",True,True
-V-C,"RANF has the lowest mean AIRM at \(N=19\), 5, and 3 at every order and both noise weights",1,1,"order_sensitivity_cells*.csv rank 1 at N=5, every order and weight (1 = RANF only)",True,True
-V-C,"RANF has the lowest mean AIRM at \(N=19\), 5, and 3 at every order and both noise weights",1,1,"order_sensitivity_cells*.csv rank 1 at N=3, every order and weight (1 = RANF only)",True,True
-V-C,at every order and both weights at \(N=3\),11,11,order_sensitivity_cells*.csv highest order up to which the order-6 ranking holds at N=3,True,True
-V-C,up to order 10 at \(N=5\),10,10,"the same, N=5",True,True
-V-C,up to order 8 at \(N=19\),8,8,"the same, N=19",True,True
+V-C,"RANF has the lowest mean AIRM at \(N=19\), 5, and 3 at every order up to 8 at both noise weights",8,8,"order_sensitivity_cells*.csv, highest order up to which RANF is rank 1 at N<=19 under both weights",True,True
+abstract,"at 19, 5, and 3 retained directions at every spherical-harmonic order up to 8",8,8,the same,True,True
+V-C,"above order 8, the first place among the neural methods changes",8,8,the same,True,True
+V-C,and at every order at 2.62~dB except order 11 at \(N=3\),1,1,"order_sensitivity_cells_mon2.62.csv, (N, order) at N<=19 where RANF is not rank 1 = {(3, 11)}",True,True
+V-C,"HRIR-Former therefore has the lowest mean AIRM at order 11 at \(N=19\) and \(N=5\) and from order 9 at \(N=3\); at 2.62~dB, only at order 11 at \(N=3\)",1,1,"order_sensitivity_cells*.csv, rank-1 cells of HRIR-Former at N<=19; no other non-RANF rank 1",True,True
+abstract,"so at order 11, the highest that the measured directions determine, it is the lowest at the primary noise weight",11,11,order_identifiability.json highest full-rank order,True,True
+abstract,"so at order 11, the highest that the measured directions determine, it is the lowest at the primary noise weight",1,1,"order_sensitivity_cells.csv, HRIR-Former rank 1 at that order, N=19, 5, 3",True,True
+V-C,"changes up to order 8 only through HRIR-Former, which changes places with FSP-AE at all three retention levels and with SUpDEq-Natural-MCA at \(N=19\)",1,1,"order_sensitivity_cells.csv, pairs ordered differently at orders 4-8 than at order 6, N<=19",True,True
 V-C,FSP-AE rises from 0.52 at order 4 to 1.49 at order 11,0.52,0.517786,order_sensitivity_cells.csv FSP-AE N=19 order 4,True,True
 V-C,FSP-AE rises from 0.52 at order 4 to 1.49 at order 11,1.49,1.48544,order_sensitivity_cells.csv FSP-AE N=19 order 11,True,True
-V-C,SUpDEq-SH stays between 0.97 and 1.05,0.97,0.969016,"order_sensitivity_cells.csv SUpDEq-SH N=19, min over orders",True,True
-V-C,SUpDEq-SH stays between 0.97 and 1.05,1.05,1.04857,"the same, max",True,True
+V-C,and RANF from 0.49 to 0.93,0.49,0.492916,order_sensitivity_cells.csv RANF N=19 order 4,True,True
+V-C,and RANF from 0.49 to 0.93,0.93,0.930009,order_sensitivity_cells.csv RANF N=19 order 11,True,True
+V-C,while HRIR-Former stays between 0.81 and 0.87,0.81,0.807054,"order_sensitivity_cells.csv HRIR-Former N=19, min over orders",True,True
+V-C,while HRIR-Former stays between 0.81 and 0.87,0.87,0.87023,"the same, max",True,True
+V-C,and SUpDEq-SH between 0.97 and 1.05,0.97,0.969016,"order_sensitivity_cells.csv SUpDEq-SH N=19, min over orders",True,True
+V-C,and SUpDEq-SH between 0.97 and 1.05,1.05,1.04857,"the same, max",True,True
 V-C,"(FSP-AE, RANF, or SUpDEq-Natural-MCA)",3,3,order_sensitivity_cells*.csv distinct rank-1 methods at N=100,True,True
 V-D,(2.8--4.2~dB over 20~Hz--16~kHz),2.8,2.78836,"cell_summary.csv LSD, RANF, min over N",True,True
 V-D,(2.8--4.2~dB over 20~Hz--16~kHz),4.2,4.23319,"the same, max",True,True
 V-D,increases only from 3.9 to 4.9~dB,3.9,3.88011,"cell_summary.csv LSD, FSP-AE N=100",True,True
 V-D,increases only from 3.9 to 4.9~dB,4.9,4.92426,"cell_summary.csv LSD, FSP-AE N=3",True,True
+V-D,HRIR-Former has a higher LSD than FSP-AE at every retention level (4.2--6.6~dB),4.2,4.19259,"cell_summary.csv LSD, HRIR-Former, min over N",True,True
+V-D,HRIR-Former has a higher LSD than FSP-AE at every retention level (4.2--6.6~dB),6.6,6.57559,"the same, max",True,True
+V-D,HRIR-Former has a higher LSD than FSP-AE at every retention level (4.2--6.6~dB),1,1,"cell_summary.csv LSD, HRIR-Former > FSP-AE at every N",True,True
+V-D,"but a lower ILD error (0.8--1.5~dB, against 1.8--2.1~dB)",0.8,0.792301,"cell_summary.csv ILD, HRIR_Former, min over N",True,True
+V-D,"but a lower ILD error (0.8--1.5~dB, against 1.8--2.1~dB)",1.5,1.45288,"the same, max",True,True
+V-D,"but a lower ILD error (0.8--1.5~dB, against 1.8--2.1~dB)",1.8,1.75617,"cell_summary.csv ILD, FSP_AE, min over N",True,True
+V-D,"but a lower ILD error (0.8--1.5~dB, against 1.8--2.1~dB)",2.1,2.14078,"the same, max",True,True
+V-D,"but a lower ILD error (0.8--1.5~dB, against 1.8--2.1~dB)",1,1,"cell_summary.csv ILD, HRIR-Former < FSP-AE at every N",True,True
 V-D,at every retention level (0.9--3.6,0.9,0.926164,"cell_summary.csv local polar, RANF, min",True,True
 V-D,at every retention level (0.9--3.6,3.6,3.62178,"the same, max",True,True
 V-D,(5.7--16.6\(^\circ\)),5.7,5.7136,"cell_summary.csv local polar, SH N>=5, min",True,True
@@ -74,24 +99,26 @@ V-D,it increases by 2.7--6.4~pp for FSP-AE,2.7,2.65726,"cell_summary.csv quadran
 V-D,it increases by 2.7--6.4~pp for FSP-AE,6.4,6.44886,"the same, max",True,True
 V-D,but by 5.0--11.5~pp for RANF,5.0,5.04325,"cell_summary.csv quadrant, RANF, min",True,True
 V-D,but by 5.0--11.5~pp for RANF,11.5,11.4771,"the same, max",True,True
-V-E,across the 20 method--retention means,20,20,correlations.csv nCells,True,True
+V-D,and 5.0--16.2~pp for HRIR-Former,5.0,4.99438,"cell_summary.csv quadrant, HRIR-Former, min",True,True
+V-D,and 5.0--16.2~pp for HRIR-Former,16.2,16.2446,"the same, max",True,True
+V-E,across the 24 method--retention means,24,24,correlations.csv nCells,True,True
 V-E,"the last two with 95\% intervals from 1,000 and 300 resamples of subjects",1000,1000,"analyse_results.py, bootstrap_subjects default (row-wise intervals)",True,True
 V-E,"the last two with 95\% intervals from 1,000 and 300 resamples of subjects",300,300,"analyse_results.py, within-condition intervals",True,True
-V-E,The across-condition association with LSD is strong (Spearman 0.92),0.92,0.924812,correlations.csv LSD cellSpearman,True,True
-V-E,"AIRM and LSD is 0.73 [0.71, 0.74]",0.73,0.725203,correlations.csv LSD withinTauMean,True,True
-V-E,"AIRM and LSD is 0.73 [0.71, 0.74]",0.71,0.71,correlations.csv LSD withinTauCI,True,True
-V-E,"AIRM and LSD is 0.73 [0.71, 0.74]",0.74,0.74,the same,True,True
-V-E,"and 0.56 [0.53, 0.58] (22\%) for ILD error",0.56,0.558943,correlations.csv ILD withinTauMean,True,True
-V-E,"and 0.56 [0.53, 0.58] (22\%) for ILD error",0.53,0.53,correlations.csv ILD withinTauCI,True,True
-V-E,"and 0.56 [0.53, 0.58] (22\%) for ILD error",0.58,0.58,the same,True,True
-V-E,order about 14\% of method pairs differently,14,13.7398,"(1 - tau)/2, correlations.csv LSD withinTauMean",True,True
-V-E,"and 0.56 [0.53, 0.58] (22\%) for ILD error",22,22.0528,"(1 - tau)/2, correlations.csv ILD withinTauMean",True,True
-V-E,"AIRM are 0.95 (lateral), 0.83 (local polar), and 0.75 (quadrant)",0.95,0.954887,correlations.csv Relative lateral RMS cellSpearman,True,True
-V-E,"Kendall agreement is 0.65, 0.56, and 0.39",0.65,0.645935,correlations.csv Relative lateral RMS withinTauMean,True,True
-V-E,"AIRM are 0.95 (lateral), 0.83 (local polar), and 0.75 (quadrant)",0.83,0.833083,correlations.csv Relative local polar RMS cellSpearman,True,True
-V-E,"Kendall agreement is 0.65, 0.56, and 0.39",0.56,0.562602,correlations.csv Relative local polar RMS withinTauMean,True,True
-V-E,"AIRM are 0.95 (lateral), 0.83 (local polar), and 0.75 (quadrant)",0.75,0.745865,correlations.csv Relative quadrant error cellSpearman,True,True
-V-E,"Kendall agreement is 0.65, 0.56, and 0.39",0.39,0.393496,correlations.csv Relative quadrant error withinTauMean,True,True
+V-E,The across-condition association with LSD is strong (Spearman 0.91),0.91,0.908696,correlations.csv LSD cellSpearman,True,True
+V-E,"AIRM and LSD is 0.69 [0.67, 0.70]",0.69,0.685772,correlations.csv LSD withinTauMean,True,True
+V-E,"AIRM and LSD is 0.69 [0.67, 0.70]",0.67,0.67,correlations.csv LSD withinTauCI,True,True
+V-E,"AIRM and LSD is 0.69 [0.67, 0.70]",0.70,0.7,the same,True,True
+V-E,"and 0.53 [0.50, 0.56] (23\%) for ILD error",0.53,0.530372,correlations.csv ILD withinTauMean,True,True
+V-E,"and 0.53 [0.50, 0.56] (23\%) for ILD error",0.50,0.5,correlations.csv ILD withinTauCI,True,True
+V-E,"and 0.53 [0.50, 0.56] (23\%) for ILD error",0.56,0.56,the same,True,True
+V-E,order about 16\% of method pairs differently,16,15.7114,"(1 - tau)/2, correlations.csv LSD withinTauMean",True,True
+V-E,"and 0.53 [0.50, 0.56] (23\%) for ILD error",23,23.4814,"(1 - tau)/2, correlations.csv ILD withinTauMean",True,True
+V-E,"AIRM are 0.95 (lateral), 0.81 (local polar), and 0.73 (quadrant)",0.95,0.950435,correlations.csv Relative lateral RMS cellSpearman,True,True
+V-E,"Kendall agreement is 0.59, 0.54, and 0.38",0.59,0.589721,correlations.csv Relative lateral RMS withinTauMean,True,True
+V-E,"AIRM are 0.95 (lateral), 0.81 (local polar), and 0.73 (quadrant)",0.81,0.811304,correlations.csv Relative local polar RMS cellSpearman,True,True
+V-E,"Kendall agreement is 0.59, 0.54, and 0.38",0.54,0.541289,correlations.csv Relative local polar RMS withinTauMean,True,True
+V-E,"AIRM are 0.95 (lateral), 0.81 (local polar), and 0.73 (quadrant)",0.73,0.727826,correlations.csv Relative quadrant error cellSpearman,True,True
+V-E,"Kendall agreement is 0.59, 0.54, and 0.38",0.38,0.377526,correlations.csv Relative quadrant error withinTauMean,True,True
 V-E,"lowers LSD relative to SUpDEq-SH by 1.1, 4.3, and 2.0~dB",1.1,1.05438,"cell_summary.csv LSD, SH - MCA at N=100",True,True
 V-E,"lowers LSD relative to SUpDEq-SH by 1.1, 4.3, and 2.0~dB",4.3,4.25454,"cell_summary.csv LSD, SH - MCA at N=19",True,True
 V-E,"lowers LSD relative to SUpDEq-SH by 1.1, 4.3, and 2.0~dB",2.0,2.00758,"cell_summary.csv LSD, SH - MCA at N=5",True,True
@@ -120,6 +147,12 @@ V-E,than SUpDEq-Natural-MCA for 98\% of subjects (1.85 against 1.12~dB),98,97.56
 V-E,than SUpDEq-Natural-MCA for 98\% of subjects (1.85 against 1.12~dB),1.85,1.84874,"cell_summary.csv ILD, FSP-AE N=19",True,True
 V-E,than SUpDEq-Natural-MCA for 98\% of subjects (1.85 against 1.12~dB),1.12,1.11634,"cell_summary.csv ILD, Natural N=19",True,True
 V-E,yet a smaller AIRM for 98\%,98,97.561,"rows, % AIRM Natural > FSP-AE, N=19",True,True
+V-E,HRIR-Former has a smaller ILD error than FSP-AE for 90\% of subjects at \(N=19\) and for every subject at \(N=100\),90,90.2439,"rows, % ILD FSP-AE > HRIR-Former, N=19",True,True
+V-E,HRIR-Former has a smaller ILD error than FSP-AE for 90\% of subjects at \(N=19\) and for every subject at \(N=100\),100,100,"rows, % ILD FSP-AE > HRIR-Former, N=100",True,True
+V-E,yet a larger AIRM for 90\% and for every subject,90,90.2439,"rows, % AIRM HRIR-Former > FSP-AE, N=19",True,True
+V-E,yet a larger AIRM for 90\% and for every subject,100,100,"rows, % AIRM HRIR-Former > FSP-AE, N=100",True,True
+V-E,as does HRIR-Former for 93\% of subjects at \(N=19\) and 80\% at \(N=100\),93,92.6829,"rows, % local polar HRIR-Former > FSP-AE, N=19",True,True
+V-E,as does HRIR-Former for 93\% of subjects at \(N=19\) and 80\% at \(N=100\),80,80.4878,"rows, % local polar HRIR-Former > FSP-AE, N=100",True,True
 V-E,than SUpDEq-SH for at least 98\% of subjects,98,97.561,"rows, % SH > MCA in local polar and quadrant, min over N=100, 19, 5",True,True
 V-E,than SUpDEq-Natural-MCA for 98\% of subjects and than FSP-AE,98,97.561,"rows, % local polar Bary > Natural, N=100",True,True
 V-E,and than FSP-AE for 93\% at,93,92.6829,"rows, % local polar Bary > FSP-AE, N=100",True,True
@@ -156,15 +189,20 @@ V-F,as expected for a differentiable field and as observed for ILD and ITD in az
 V-F,as expected for a differentiable field and as observed for ILD and ITD in azimuth,2,2.02008,roughness_summary.csv ITD azimuth exponent,True,True
 V-F,changes the six thresholds by 3\% on average,3,2.88102,"thresholds_summary.csv, mean |log ratio| to Measured, RANF N=19",True,True
 V-F,compared with 12\% for FSP-AE,12,11.9042,"the same, FSP-AE N=19",True,True
+V-F,24\% for HRIR-Former,24,23.9515,"the same, HRIR-Former N=19",True,True
 V-F,13--19\% for the SUpDEq configurations,13,13.4536,"the same, SUpDEq configurations N=19, min",True,True
 V-F,13--19\% for the SUpDEq configurations,19,19.3954,"the same, max",True,True
-V-F,"the corresponding values are 7\%, 29\%, and 16--18\%",7,7.31328,"thresholds_summary.csv, mean |log ratio| to Measured, RANF N=5",True,True
-V-F,"the corresponding values are 7\%, 29\%, and 16--18\%",29,28.8921,"the same, FSP-AE N=5",True,True
-V-F,"the corresponding values are 7\%, 29\%, and 16--18\%",16,16.4363,"the same, SUpDEq configurations N=5, min",True,True
-V-F,"the corresponding values are 7\%, 29\%, and 16--18\%",18,18.1132,"the same, max",True,True
+V-F,"the corresponding values are 7\%, 29\%, 28\%, and 16--18\%",7,7.31328,"thresholds_summary.csv, mean |log ratio| to Measured, RANF N=5",True,True
+V-F,"the corresponding values are 7\%, 29\%, 28\%, and 16--18\%",29,28.8921,"the same, FSP-AE N=5",True,True
+V-F,"the corresponding values are 7\%, 29\%, 28\%, and 16--18\%",28,28.1974,"the same, HRIR-Former N=5",True,True
+V-F,"the corresponding values are 7\%, 29\%, 28\%, and 16--18\%",16,16.4363,"the same, SUpDEq configurations N=5, min",True,True
+V-F,"the corresponding values are 7\%, 29\%, 28\%, and 16--18\%",18,18.1132,"the same, max",True,True
 V-F,"(\(3.9^\circ\) and \(5.2^\circ\) at \(N=19\), against \(6.0^\circ\))",3.9,3.9351,"thresholds_summary.csv V(0,45), SUpDEq_SH N=19",True,True
 V-F,"(\(3.9^\circ\) and \(5.2^\circ\) at \(N=19\), against \(6.0^\circ\))",5.2,5.15397,"thresholds_summary.csv V(0,45), SUpDEq_MCA N=19",True,True
 V-F,"(\(3.9^\circ\) and \(5.2^\circ\) at \(N=19\), against \(6.0^\circ\))",6.0,5.98575,"thresholds_summary.csv Measured V(0,45)",True,True
+V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.22,1.2241,"thresholds_summary.csv H(0,0), HRIR-Former N=19",True,True
+V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.12,1.12259,"thresholds_summary.csv H(0,0), HRIR-Former N=5",True,True
+V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.69,1.68562,"thresholds_summary.csv Measured H(0,0)",True,True
 VI,(median factors 1.4 and 1.6),1.4,1.37604,"sparse_fit_energy.csv sparse / dense order-6 trace, N=19, median",True,True
 VI,(median factors 1.4 and 1.6),1.6,1.63657,"sparse_fit_energy.csv sparse / dense order-6 trace, N=100, median",True,True
 VI,raised the mean Fisher trace over the sphere above that of the dense order-6 fit for every subject,1,1,"sparse_fit_energy.csv, ratio > 1 for every subject at N=19, 100",True,True
@@ -213,9 +251,25 @@ VI,(median separation \(4.3^\circ\)),4.3,4.32978,order_identifiability.json neig
 VI,above order 11 the gradients of the fit are not determined,11,11,order_identifiability.json highest full-rank order,True,True
 VI,extends the comparison only to order 11,11,11,order_sensitivity_cells.csv highest order,True,True
 VI,changes mean AIRM by at most 9\%,9,8.64098,"boundary_sensitivity_cells.csv, max |excluding -45 deg / all - 1|",True,True
-VI,and no ranking,1,1,"boundary_sensitivity_cells.csv, ranking by mean AIRM unchanged at every N",True,True
+VI,"and the ranking only at \(N=19\), where SUpDEq-Natural-MCA and HRIR-Former change places",1,1,"boundary_sensitivity_cells.csv, ranking by mean AIRM changes only at N=19, by HRIR-Former and Natural swapping",True,True
+VI,"It leaves the order-6 method ranking unchanged at \(N=19\) and \(N=5\); at \(N=3\), FSP-AE and HRIR-Former change places",1,1,"sensitivity_rankings.csv, primary vs sigma_mon 2.62 dB rankings at N=19, 5, 3",True,True
 VI,FSP-AE shows at 71--96\% of directions,71,70.824,"signed_scale.csv 1 - fracMoreInfo, FSP-AE, min over N",True,True
 VI,FSP-AE shows at 71--96\% of directions,96,96.1831,"the same, max",True,True
+IV-B,learning rate \(3\times10^{-4}\),3e-4,0.0003,train_hrir_former.py LR,True,True
+IV-B,weight decay 0.01),0.01,0.01,train_hrir_former.py WEIGHT_DECAY,True,True
+IV-B,batch size (8),8,8,train_hrir_former.py BATCH,True,True
+IV-B,number of epochs (500),500,500,train_hrir_former.py EPOCHS,True,True
+IV-B,on the 162 training subjects,162,162,hu_hrtfformer_protocol.json trainSubjectIds,True,True
+IV-B,retrained with 19 known directions,19,19,reproduction_comparison.json num_known,True,True
+IV-B,on the 19 subjects that this split holds out,19,19,reproduction_comparison.json num_subjects,True,True
+IV-B,normalised mean-square error \(-5.90\) against \(-6.13\)~dB,-5.90,-5.89649,reproduction_comparison.json reproduced nmse_db,True,True
+IV-B,normalised mean-square error \(-5.90\) against \(-6.13\)~dB,-6.13,-6.1264,reproduction_comparison.json released nmse_db,True,True
+IV-B,cosine distance 0.272 against 0.256,0.272,0.271757,reproduction_comparison.json reproduced cosine_distance,True,True
+IV-B,cosine distance 0.272 against 0.256,0.256,0.255968,reproduction_comparison.json released cosine_distance,True,True
+IV-B,ITD error 22.0 against 23.7~\textmu s,22.0,22.0321,reproduction_comparison.json reproduced itd_error_us,True,True
+IV-B,ITD error 22.0 against 23.7~\textmu s,23.7,23.6886,reproduction_comparison.json released itd_error_us,True,True
+IV-B,ILD error 1.18 against 1.23~dB,1.18,1.18127,reproduction_comparison.json reproduced ild_error_db,True,True
+IV-B,ILD error 1.18 against 1.23~dB,1.23,1.22943,reproduction_comparison.json released ild_error_db,True,True
 table,local_threshold_plausibility_table_ieee.tex,,,write_tables.py,True,True
 table,metric_correlation_table_ieee.tex,,,write_tables.py,True,True
 table,sensitivity_ranking_table_ieee.tex,,,write_tables.py,True,True

@@ -44,10 +44,10 @@ def nearest(azel, az, el):
     return int(np.argmin(np.hypot(azel[:, 0] - az, azel[:, 1] - el)))
 
 
-def main(patterns, sigma_mon=F.SIGMA["mon"]):
+def collect(patterns, sigma_mon):
     rows, thr = [], []
     for sid, files in subject_files(patterns).items():
-        ref = F.read_tensor_file(files["reference_metric_tensor.mat"])
+        ref = F.read_tensor_file(files["reference_metric_tensor.mat"], all_orders=True)
         orders = ref["orders"]
         front, side = nearest(ref["azel"], 0, 0), nearest(ref["azel"], 90, 0)
         for o in orders:
@@ -60,7 +60,7 @@ def main(patterns, sigma_mon=F.SIGMA["mon"]):
             m = FILE.match(name)
             if not m:
                 continue
-            rec = F.read_tensor_file(p)
+            rec = F.read_tensor_file(p, all_orders=True)
             if rec["gram"] is None:
                 continue
             for o in (o for o in orders if o in rec["orders"]):
@@ -68,7 +68,10 @@ def main(patterns, sigma_mon=F.SIGMA["mon"]):
                 gh = F.tensor_from_gram(rec["gram"], o, sigma_mon, orders=rec["orders"])
                 rows.append({"subjectId": sid, "method": m["method"], "N": int(m["n"]), "order": o,
                              "meanAIRM": float(F.airm(g, gh).mean())})
-    rows = pd.DataFrame(rows)
+    return pd.DataFrame(rows), pd.DataFrame(thr)
+
+
+def write(rows, thr, sigma_mon):
     cells = rows.groupby(["N", "order", "method"]).meanAIRM.agg(["mean", "count"]).reset_index()
     cells["rank"] = cells.groupby(["N", "order"])["mean"].rank(method="min").astype(int)
     tau = []
@@ -82,7 +85,7 @@ def main(patterns, sigma_mon=F.SIGMA["mon"]):
     rows.to_csv(OUT / f"order_sensitivity_rows{sfx}.csv", index=False)
     cells.to_csv(OUT / f"order_sensitivity_cells{sfx}.csv", index=False)
     pd.DataFrame(tau).to_csv(OUT / f"order_sensitivity_tau{sfx}.csv", index=False)
-    pd.DataFrame(thr).groupby("order").median().drop(columns="subjectId").reset_index().to_csv(
+    thr.groupby("order").median().drop(columns="subjectId").reset_index().to_csv(
         OUT / f"order_sensitivity_thresholds{sfx}.csv", index=False)
 
 
@@ -91,4 +94,4 @@ if __name__ == "__main__":
     ap.add_argument("patterns", nargs="*", default=["results/evaluation_orders*"])
     ap.add_argument("--sigma-mon", type=float, default=F.SIGMA["mon"])
     a = ap.parse_args()
-    main(a.patterns, a.sigma_mon)
+    write(*collect(a.patterns, a.sigma_mon), a.sigma_mon)

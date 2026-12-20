@@ -22,7 +22,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 EV = ROOT / "results" / "evaluation"
 AN = EV / "analysis"
-SH, MCA, NN, BARY = "SUpDEq_SH", "SUpDEq_MCA", "SUpDEq_NN_MCA_6dB", "SUpDEq_Bary_MCA_6dB"
+SH, MCA, NN, BARY, HF = "SUpDEq_SH", "SUpDEq_MCA", "SUpDEq_NN_MCA_6dB", "SUpDEq_Bary_MCA_6dB", "HRIR_Former"
 METRIC = {"AIRM": "meanAIRM", "LSD": "LSDdB_16k", "ILD": "ILDErrorDb_16k", "lateral": "relativeLateralRMSErrorDeg",
           "polar": "relativeLocalPolarRMSErrorDeg", "quadrant": "relativeQuadrantErrorPercentagePoints"}
 
@@ -59,22 +59,36 @@ def entries():
         return 100 * float(np.mean(x[a] > x[b]))
 
     # evaluation coverage (full_evaluation_summary.csv)
-    add("V-A", "Of the 984 subject", "984", len(rows), "full_evaluation_summary.csv, rows")
+    add("V-A", "Of the 1,148 subject", "1148", len(rows), "full_evaluation_summary.csv, rows")
+    add("V-A", "four retention levels, seven methods", "7", rows.method.nunique(), "the same, methods")
     add("V-A", "(41 subjects, four retention levels", "41", rows.subjectId.nunique(), "the same, subjects")
     add("V-A", "164 are not applicable", "164", (rows.status == "not_applicable").sum(), "the same, status not_applicable")
-    add("V-A", "The remaining 820, across 20 method", "820", len(done), "the same, status completed")
-    add("V-A", "The remaining 820, across 20 method", "20", done.groupby(["method", "retainedDirections"]).ngroups,
+    add("V-A", "The remaining 984, across 24 method", "984", len(done), "the same, status completed")
+    add("V-A", "The remaining 984, across 24 method", "24", done.groupby(["method", "retainedDirections"]).ngroups,
         "the same, method x N cells with completed rows")
     add("V-A", "none contained non-finite", "0", done.nonFiniteDirections.sum(), "the same, nonFiniteDirections summed")
 
     # mean AIRM (cell_summary.csv)
-    t = "(0.55, 0.66, and 0.68), followed in each case by FSP-AE (0.67, 0.89, and 0.96)"
-    for m, vals in (("RANF", ("0.55", "0.66", "0.68")), ("FSP_AE", ("0.67", "0.89", "0.96"))):
-        for n, p in zip((19, 5, 3), vals):
-            add("V-B", t, p, c(m, n, "meanAIRM"), f"cell_summary.csv meanAIRM, {m} N={n}")
+    by_airm = lambda n: cell.xs(n, level="N").meanAIRM.dropna().sort_values().index.tolist()
+    t = "RANF gives the lowest mean AIRM at \\(N=19\\), \\(N=5\\), and \\(N=3\\) (0.55, 0.66, and 0.68)"
+    for n, p in zip((19, 5, 3), ("0.55", "0.66", "0.68")):
+        add("V-B", t, p, c("RANF", n, "meanAIRM"), f"cell_summary.csv meanAIRM, RANF N={n}")
+        add("V-B", t, "1", float(by_airm(n)[0] == "RANF"), f"cell_summary.csv, RANF lowest meanAIRM at N={n}")
+    add("V-B", "It is followed by FSP-AE at \\(N=19\\) (0.67)", "0.67", c("FSP_AE", 19, "meanAIRM"), "cell_summary.csv meanAIRM, FSP-AE N=19")
+    add("V-B", "It is followed by FSP-AE at \\(N=19\\) (0.67)", "1", float(by_airm(19)[1] == "FSP_AE"), "cell_summary.csv, FSP-AE second at N=19")
+    t = "by FSP-AE and HRIR-Former, which are close, at \\(N=5\\) (0.89 and 0.90)"
+    add("V-B", t, "0.89", c("FSP_AE", 5, "meanAIRM"), "cell_summary.csv meanAIRM, FSP-AE N=5")
+    add("V-B", t, "0.90", c(HF, 5, "meanAIRM"), "cell_summary.csv meanAIRM, HRIR-Former N=5")
+    add("V-B", t, "1", float(set(by_airm(5)[1:3]) == {"FSP_AE", HF}), "cell_summary.csv, FSP-AE and HRIR-Former second and third at N=5")
+    t = "by HRIR-Former at \\(N=3\\) (0.89, against 0.96 for FSP-AE)"
+    add("V-B", t, "0.89", c(HF, 3, "meanAIRM"), "cell_summary.csv meanAIRM, HRIR-Former N=3")
+    add("V-B", t, "0.96", c("FSP_AE", 3, "meanAIRM"), "cell_summary.csv meanAIRM, FSP-AE N=3")
+    add("V-B", t, "1", float(by_airm(3)[1] == HF), "cell_summary.csv, HRIR-Former second at N=3")
     for m, p in ((NN, "0.476"), ("FSP_AE", "0.476"), ("RANF", "0.477")):
         add("V-B", "effectively tied (0.476, 0.476, and 0.477)", p, c(m, 100, "meanAIRM"), f"cell_summary.csv meanAIRM, {m} N=100")
-    add("V-B", "SUpDEq-Bary-MCA follows at 0.58", "0.58", c(BARY, 100, "meanAIRM"), "cell_summary.csv meanAIRM, Bary N=100")
+    add("V-B", "SUpDEq-Bary-MCA and HRIR-Former follow at 0.58 and 0.66", "0.58", c(BARY, 100, "meanAIRM"), "cell_summary.csv meanAIRM, Bary N=100")
+    add("V-B", "SUpDEq-Bary-MCA and HRIR-Former follow at 0.58 and 0.66", "0.66", c(HF, 100, "meanAIRM"), "cell_summary.csv meanAIRM, HRIR-Former N=100")
+    add("V-B", "SUpDEq-Bary-MCA and HRIR-Former follow at 0.58 and 0.66", "1", float(by_airm(100)[3:5] == [BARY, HF]), "cell_summary.csv, Bary and HRIR-Former fourth and fifth at N=100")
     add("V-B", "mean AIRM values of 6.6 and 7.6", "6.6", c(SH, 3, "meanAIRM"), "cell_summary.csv meanAIRM, SH N=3")
     add("V-B", "mean AIRM values of 6.6 and 7.6", "7.6", c(MCA, 3, "meanAIRM"), "cell_summary.csv meanAIRM, MCA N=3")
     add("V-B", "median pointwise discrepancy is 6.3 and 7.2", "6.3", c(SH, 3, "medianDirectionAIRM"), "cell_summary.csv medianDirectionAIRM, SH N=3")
@@ -86,8 +100,8 @@ def entries():
     add("V-B", "No other condition contains near-singular directions", "0", others.max(), "cell_summary.csv nearFloorProportion, max over other cells")
 
     # tensor components (cell_summary.csv, signed_scale.csv, airm_decomposition.csv)
-    smooth = cell.loc[["RANF", "FSP_AE", NN, BARY]].orientationDeg.dropna()
-    add("V-B", "orientation errors of 7--14", "7", smooth.min(), "cell_summary.csv orientationDeg, min over RANF, FSP-AE, Natural, Bary")
+    smooth = cell.loc[["RANF", "FSP_AE", HF, NN, BARY]].orientationDeg.dropna()
+    add("V-B", "orientation errors of 7--14", "7", smooth.min(), "cell_summary.csv orientationDeg, min over RANF, FSP-AE, HRIR-Former, Natural, Bary")
     add("V-B", "orientation errors of 7--14", "14", smooth.max(), "the same, max")
     shb = cell.loc[[(m, n) for m in (SH, MCA) for n in (100, 19, 5)]].orientationDeg
     add("V-B", "rotate the principal axes by 16--22", "16", shb.min(), "cell_summary.csv orientationDeg, SH and MCA at N>=5, min")
@@ -95,6 +109,9 @@ def entries():
     add("V-B", "from \\(-0.24\\) at \\(N=100\\)", "-0.24", signed.loc[("FSP_AE", 100), "signedLogDet"], "signed_scale.csv, FSP-AE N=100")
     add("V-B", "to \\(-0.93\\) at \\(N=3\\)", "-0.93", signed.loc[("FSP_AE", 3), "signedLogDet"], "signed_scale.csv, FSP-AE N=3")
     add("V-B", "\\(e^{0.93/2}\\approx1.6\\)", "1.6", np.exp(-signed.loc[("FSP_AE", 3), "signedLogDet"] / 2), "exp(-signedLogDet/2), FSP-AE N=3")
+    hfs = signed.loc[HF].signedLogDet
+    add("V-B", "(\\(-0.35\\) to \\(-0.39\\))", "-0.35", hfs.max(), "signed_scale.csv signedLogDet, HRIR-Former, max over N")
+    add("V-B", "(\\(-0.35\\) to \\(-0.39\\))", "-0.39", hfs.min(), "the same, min")
     gain = signed.loc[[(m, n) for m in (SH, MCA) for n in (100, 19)]].fracMoreInfo
     add("V-B", "increase the Fisher information at 72--85\\% of directions", "72", 100 * gain.min(), "signed_scale.csv fracMoreInfo, SH and MCA at N=100, 19, min")
     add("V-B", "increase the Fisher information at 72--85\\% of directions", "85", 100 * gain.max(), "the same, max")
@@ -113,8 +130,6 @@ def entries():
     orders = sorted(oc[1.25].order.unique())
     add("V-C", "at every SH order from 4 to 11", "4", min(orders), "order_sensitivity_cells.csv lowest order")
     add("V-C", "at every SH order from 4 to 11", "11", max(orders), "order_sensitivity_cells.csv highest order")
-    add("abstract", "determine (4 to 11)", "4", min(orders), "order_sensitivity_cells.csv lowest order")
-    add("abstract", "determine (4 to 11)", "11", max(orders), "order_sensitivity_cells.csv highest order")
     full = [L for L, v in ident["orders"].items() if v["rank"] == v["n_coefficients"]]
     add("V-C", "Order 11 is the highest at which", "11", max(int(L) for L in full), "order_identifiability.json highest full-rank order")
     add("V-C", "determined by the 793 measured directions", "793", ident["n_directions"], "order_identifiability.json n_directions")
@@ -122,28 +137,46 @@ def entries():
     add("V-C", "at order 12 the basis has rank 166 of 169", "166", ident["orders"]["12"]["rank"], "order_identifiability.json order 12 rank")
     add("V-C", "at order 12 the basis has rank 166 of 169", "169", ident["orders"]["12"]["n_coefficients"], "order_identifiability.json order 12 coefficients")
     best = pd.concat([c[c["rank"] == 1].assign(mon=m) for m, c in oc.items()])
-    for n in (19, 5, 3):
-        b = best[best.N == n].method.unique()
-        add("V-C", "RANF has the lowest mean AIRM at \\(N=19\\), 5, and 3 at every order and both noise weights", "1",
-            int(len(b) == 1 and b[0] == "RANF"), f"order_sensitivity_cells*.csv rank 1 at N={n}, every order and weight (1 = RANF only)")
-    def holds_to(n):
-        base = oc[1.25][(oc[1.25].N == n) & (oc[1.25].order == 6)].set_index("method")["rank"]
-        ok = [o for o in orders if all((c[(c.N == n) & (c.order == o)].set_index("method")["rank"].reindex(base.index) == base).all() for c in oc.values())]
-        last = 0
-        for o in orders:
-            if o in ok:
-                last = o
-            else:
-                break
-        return last
-    add("V-C", "at every order and both weights at \\(N=3\\)", "11", holds_to(3), "order_sensitivity_cells*.csv highest order up to which the order-6 ranking holds at N=3")
-    add("V-C", "up to order 10 at \\(N=5\\)", "10", holds_to(5), "the same, N=5")
-    add("V-C", "up to order 8 at \\(N=19\\)", "8", holds_to(19), "the same, N=19")
+    low = best[best.N <= 19]
+    not_ranf = low[low.method != "RANF"]
+    ranf_to = min(not_ranf.order) - 1
+    t = "RANF has the lowest mean AIRM at \\(N=19\\), 5, and 3 at every order up to 8 at both noise weights"
+    add("V-C", t, "8", ranf_to, "order_sensitivity_cells*.csv, highest order up to which RANF is rank 1 at N<=19 under both weights")
+    add("abstract", "at 19, 5, and 3 retained directions at every spherical-harmonic order up to 8", "8", ranf_to, "the same")
+    add("V-C", "above order 8, the first place among the neural methods changes", "8", ranf_to, "the same")
+    add("V-C", "and at every order at 2.62~dB except order 11 at \\(N=3\\)", "1",
+        float(set(map(tuple, not_ranf[not_ranf.mon == 2.62][["N", "order"]].values.tolist())) == {(3, 11)}),
+        "order_sensitivity_cells_mon2.62.csv, (N, order) at N<=19 where RANF is not rank 1 = {(3, 11)}")
+    hf_first = set(map(tuple, low[low.method == HF][["mon", "N", "order"]].values.tolist()))
+    want = {(1.25, 19, 11), (1.25, 5, 11), (1.25, 3, 9), (1.25, 3, 10), (1.25, 3, 11), (2.62, 3, 11)}
+    t = "HRIR-Former therefore has the lowest mean AIRM at order 11 at \\(N=19\\) and \\(N=5\\) and from order 9 at \\(N=3\\); at 2.62~dB, only at order 11 at \\(N=3\\)"
+    add("V-C", t, "1", float(hf_first == want and set(not_ranf.method) == {HF}), "order_sensitivity_cells*.csv, rank-1 cells of HRIR-Former at N<=19; no other non-RANF rank 1")
+    full = max(int(L) for L, v in ident["orders"].items() if v["rank"] == v["n_coefficients"])
+    t = "so at order 11, the highest that the measured directions determine, it is the lowest at the primary noise weight"
+    add("abstract", t, "11", full, "order_identifiability.json highest full-rank order")
+    add("abstract", t, "1", float(all((1.25, n, full) in hf_first for n in (19, 5, 3))), "order_sensitivity_cells.csv, HRIR-Former rank 1 at that order, N=19, 5, 3")
+
+    def swaps(n, o):
+        """Method pairs ordered differently at order o than at order 6 (1.25 dB)."""
+        c = oc[1.25]
+        a = c[(c.N == n) & (c.order == 6)].set_index("method")["mean"]
+        b = c[(c.N == n) & (c.order == o)].set_index("method")["mean"].reindex(a.index)
+        ms = list(a.index)
+        return {frozenset((x, y)) for i, x in enumerate(ms) for y in ms[i + 1:] if (a[x] - a[y]) * (b[x] - b[y]) < 0}
+    sw = {n: set().union(*(swaps(n, o) for o in orders if o <= 8)) for n in (3, 5, 19)}
+    t = "changes up to order 8 only through HRIR-Former, which changes places with FSP-AE at all three retention levels and with SUpDEq-Natural-MCA at \\(N=19\\)"
+    add("V-C", t, "1", float(sw == {3: {frozenset((HF, "FSP_AE"))}, 5: {frozenset((HF, "FSP_AE"))},
+                                    19: {frozenset((HF, "FSP_AE")), frozenset((HF, NN))}}),
+        "order_sensitivity_cells.csv, pairs ordered differently at orders 4-8 than at order 6, N<=19")
     c19 = oc[1.25][oc[1.25].N == 19].pivot(index="order", columns="method", values="mean")
     add("V-C", "FSP-AE rises from 0.52 at order 4 to 1.49 at order 11", "0.52", c19.loc[4, "FSP_AE"], "order_sensitivity_cells.csv FSP-AE N=19 order 4")
     add("V-C", "FSP-AE rises from 0.52 at order 4 to 1.49 at order 11", "1.49", c19.loc[11, "FSP_AE"], "order_sensitivity_cells.csv FSP-AE N=19 order 11")
-    add("V-C", "SUpDEq-SH stays between 0.97 and 1.05", "0.97", c19["SUpDEq_SH"].min(), "order_sensitivity_cells.csv SUpDEq-SH N=19, min over orders")
-    add("V-C", "SUpDEq-SH stays between 0.97 and 1.05", "1.05", c19["SUpDEq_SH"].max(), "the same, max")
+    add("V-C", "and RANF from 0.49 to 0.93", "0.49", c19.loc[4, "RANF"], "order_sensitivity_cells.csv RANF N=19 order 4")
+    add("V-C", "and RANF from 0.49 to 0.93", "0.93", c19.loc[11, "RANF"], "order_sensitivity_cells.csv RANF N=19 order 11")
+    add("V-C", "while HRIR-Former stays between 0.81 and 0.87", "0.81", c19[HF].min(), "order_sensitivity_cells.csv HRIR-Former N=19, min over orders")
+    add("V-C", "while HRIR-Former stays between 0.81 and 0.87", "0.87", c19[HF].max(), "the same, max")
+    add("V-C", "and SUpDEq-SH between 0.97 and 1.05", "0.97", c19["SUpDEq_SH"].min(), "order_sensitivity_cells.csv SUpDEq-SH N=19, min over orders")
+    add("V-C", "and SUpDEq-SH between 0.97 and 1.05", "1.05", c19["SUpDEq_SH"].max(), "the same, max")
     add("V-C", "(FSP-AE, RANF, or SUpDEq-Natural-MCA)", "3", best[best.N == 100].method.nunique(), "order_sensitivity_cells*.csv distinct rank-1 methods at N=100")
 
     # signal and observer metrics (cell_summary.csv)
@@ -152,6 +185,15 @@ def entries():
     add("V-D", "(2.8--4.2~dB over 20~Hz--16~kHz)", "4.2", ranf_lsd.max(), "the same, max")
     add("V-D", "increases only from 3.9 to 4.9~dB", "3.9", c("FSP_AE", 100, "LSD"), "cell_summary.csv LSD, FSP-AE N=100")
     add("V-D", "increases only from 3.9 to 4.9~dB", "4.9", c("FSP_AE", 3, "LSD"), "cell_summary.csv LSD, FSP-AE N=3")
+    t = "HRIR-Former has a higher LSD than FSP-AE at every retention level (4.2--6.6~dB)"
+    add("V-D", t, "4.2", cell.loc[HF].LSD.min(), "cell_summary.csv LSD, HRIR-Former, min over N")
+    add("V-D", t, "6.6", cell.loc[HF].LSD.max(), "the same, max")
+    add("V-D", t, "1", float((cell.loc[HF].LSD > cell.loc["FSP_AE"].LSD).all()), "cell_summary.csv LSD, HRIR-Former > FSP-AE at every N")
+    t = "but a lower ILD error (0.8--1.5~dB, against 1.8--2.1~dB)"
+    for m, lo, hi in ((HF, "0.8", "1.5"), ("FSP_AE", "1.8", "2.1")):
+        add("V-D", t, lo, cell.loc[m].ILD.min(), f"cell_summary.csv ILD, {m}, min over N")
+        add("V-D", t, hi, cell.loc[m].ILD.max(), "the same, max")
+    add("V-D", t, "1", float((cell.loc[HF].ILD < cell.loc["FSP_AE"].ILD).all()), "cell_summary.csv ILD, HRIR-Former < FSP-AE at every N")
     rp = cell.loc["RANF"]["Relative local polar RMS"]
     add("V-D", "at every retention level (0.9--3.6", "0.9", rp.min(), "cell_summary.csv local polar, RANF, min")
     add("V-D", "at every retention level (0.9--3.6", "3.6", rp.max(), "the same, max")
@@ -169,28 +211,31 @@ def entries():
     add("V-D", "it increases by 2.7--6.4~pp for FSP-AE", "6.4", fq.max(), "the same, max")
     add("V-D", "but by 5.0--11.5~pp for RANF", "5.0", rq.min(), "cell_summary.csv quadrant, RANF, min")
     add("V-D", "but by 5.0--11.5~pp for RANF", "11.5", rq.max(), "the same, max")
+    hq = cell.loc[HF]["Relative quadrant error"]
+    add("V-D", "and 5.0--16.2~pp for HRIR-Former", "5.0", hq.min(), "cell_summary.csv quadrant, HRIR-Former, min")
+    add("V-D", "and 5.0--16.2~pp for HRIR-Former", "16.2", hq.max(), "the same, max")
 
     # metric relationships (correlations.csv)
-    add("V-E", "across the 20 method--retention means", "20", corr.loc["LSD", "nCells"], "correlations.csv nCells")
+    add("V-E", "across the 24 method--retention means", "24", corr.loc["LSD", "nCells"], "correlations.csv nCells")
     code = (ROOT / "scripts" / "analyse_results.py").read_text()
     t = "the last two with 95\\% intervals from 1,000 and 300 resamples of subjects"
     add("V-E", t, "1000", re.search(r"def bootstrap_subjects\(df, fn, n_boot=(\d+)\)", code).group(1), "analyse_results.py, bootstrap_subjects default (row-wise intervals)")
     add("V-E", t, "300", re.search(r"within_condition_tau\(b, col\), n_boot=(\d+)\)", code).group(1), "analyse_results.py, within-condition intervals")
-    add("V-E", "The across-condition association with LSD is strong (Spearman 0.92)", "0.92", corr.loc["LSD", "cellSpearman"], "correlations.csv LSD cellSpearman")
-    add("V-E", "AIRM and LSD is 0.73 [0.71, 0.74]", "0.73", corr.loc["LSD", "withinTauMean"], "correlations.csv LSD withinTauMean")
+    add("V-E", "The across-condition association with LSD is strong (Spearman 0.91)", "0.91", corr.loc["LSD", "cellSpearman"], "correlations.csv LSD cellSpearman")
+    add("V-E", "AIRM and LSD is 0.69 [0.67, 0.70]", "0.69", corr.loc["LSD", "withinTauMean"], "correlations.csv LSD withinTauMean")
     lo, hi = corr.loc["LSD", "withinTauCI"].strip("[]").split(",")
-    add("V-E", "AIRM and LSD is 0.73 [0.71, 0.74]", "0.71", float(lo), "correlations.csv LSD withinTauCI")
-    add("V-E", "AIRM and LSD is 0.73 [0.71, 0.74]", "0.74", float(hi), "the same")
-    add("V-E", "and 0.56 [0.53, 0.58] (22\\%) for ILD error", "0.56", corr.loc["ILD", "withinTauMean"], "correlations.csv ILD withinTauMean")
+    add("V-E", "AIRM and LSD is 0.69 [0.67, 0.70]", "0.67", float(lo), "correlations.csv LSD withinTauCI")
+    add("V-E", "AIRM and LSD is 0.69 [0.67, 0.70]", "0.70", float(hi), "the same")
+    add("V-E", "and 0.53 [0.50, 0.56] (23\\%) for ILD error", "0.53", corr.loc["ILD", "withinTauMean"], "correlations.csv ILD withinTauMean")
     lo, hi = corr.loc["ILD", "withinTauCI"].strip("[]").split(",")
-    add("V-E", "and 0.56 [0.53, 0.58] (22\\%) for ILD error", "0.53", float(lo), "correlations.csv ILD withinTauCI")
-    add("V-E", "and 0.56 [0.53, 0.58] (22\\%) for ILD error", "0.58", float(hi), "the same")
-    add("V-E", "order about 14\\% of method pairs differently", "14", 50 * (1 - corr.loc["LSD", "withinTauMean"]), "(1 - tau)/2, correlations.csv LSD withinTauMean")
-    add("V-E", "and 0.56 [0.53, 0.58] (22\\%) for ILD error", "22", 50 * (1 - corr.loc["ILD", "withinTauMean"]), "(1 - tau)/2, correlations.csv ILD withinTauMean")
-    for k, a, w in (("Relative lateral RMS", "0.95", "0.65"), ("Relative local polar RMS", "0.83", "0.56"),
-                    ("Relative quadrant error", "0.75", "0.39")):
-        add("V-E", "AIRM are 0.95 (lateral), 0.83 (local polar), and 0.75 (quadrant)", a, corr.loc[k, "cellSpearman"], f"correlations.csv {k} cellSpearman")
-        add("V-E", "Kendall agreement is 0.65, 0.56, and 0.39", w, corr.loc[k, "withinTauMean"], f"correlations.csv {k} withinTauMean")
+    add("V-E", "and 0.53 [0.50, 0.56] (23\\%) for ILD error", "0.50", float(lo), "correlations.csv ILD withinTauCI")
+    add("V-E", "and 0.53 [0.50, 0.56] (23\\%) for ILD error", "0.56", float(hi), "the same")
+    add("V-E", "order about 16\\% of method pairs differently", "16", 50 * (1 - corr.loc["LSD", "withinTauMean"]), "(1 - tau)/2, correlations.csv LSD withinTauMean")
+    add("V-E", "and 0.53 [0.50, 0.56] (23\\%) for ILD error", "23", 50 * (1 - corr.loc["ILD", "withinTauMean"]), "(1 - tau)/2, correlations.csv ILD withinTauMean")
+    for k, a, w in (("Relative lateral RMS", "0.95", "0.59"), ("Relative local polar RMS", "0.81", "0.54"),
+                    ("Relative quadrant error", "0.73", "0.38")):
+        add("V-E", "AIRM are 0.95 (lateral), 0.81 (local polar), and 0.73 (quadrant)", a, corr.loc[k, "cellSpearman"], f"correlations.csv {k} cellSpearman")
+        add("V-E", "Kendall agreement is 0.59, 0.54, and 0.38", w, corr.loc[k, "withinTauMean"], f"correlations.csv {k} withinTauMean")
 
     # method pairs (full_evaluation_summary.csv rows, airm_decomposition.csv)
     t = "lowers LSD relative to SUpDEq-SH by 1.1, 4.3, and 2.0~dB"
@@ -221,6 +266,14 @@ def entries():
     add("V-E", "than SUpDEq-Natural-MCA for 98\\% of subjects (1.85 against 1.12~dB)", "1.85", c("FSP_AE", 19, "ILD"), "cell_summary.csv ILD, FSP-AE N=19")
     add("V-E", "than SUpDEq-Natural-MCA for 98\\% of subjects (1.85 against 1.12~dB)", "1.12", c(NN, 19, "ILD"), "cell_summary.csv ILD, Natural N=19")
     add("V-E", "yet a smaller AIRM for 98\\%", "98", worse(19, NN, "FSP_AE", "AIRM"), "rows, % AIRM Natural > FSP-AE, N=19")
+    t = "HRIR-Former has a smaller ILD error than FSP-AE for 90\\% of subjects at \\(N=19\\) and for every subject at \\(N=100\\)"
+    add("V-E", t, "90", worse(19, "FSP_AE", HF, "ILD"), "rows, % ILD FSP-AE > HRIR-Former, N=19")
+    add("V-E", t, "100", worse(100, "FSP_AE", HF, "ILD"), "rows, % ILD FSP-AE > HRIR-Former, N=100")
+    add("V-E", "yet a larger AIRM for 90\\% and for every subject", "90", worse(19, HF, "FSP_AE", "AIRM"), "rows, % AIRM HRIR-Former > FSP-AE, N=19")
+    add("V-E", "yet a larger AIRM for 90\\% and for every subject", "100", worse(100, HF, "FSP_AE", "AIRM"), "rows, % AIRM HRIR-Former > FSP-AE, N=100")
+    t = "as does HRIR-Former for 93\\% of subjects at \\(N=19\\) and 80\\% at \\(N=100\\)"
+    add("V-E", t, "93", worse(19, HF, "FSP_AE", "polar"), "rows, % local polar HRIR-Former > FSP-AE, N=19")
+    add("V-E", t, "80", worse(100, HF, "FSP_AE", "polar"), "rows, % local polar HRIR-Former > FSP-AE, N=100")
     v = min(worse(n, SH, MCA, k) for n in (100, 19, 5) for k in ("polar", "quadrant"))
     add("V-E", "than SUpDEq-SH for at least 98\\% of subjects", "98", v, "rows, % SH > MCA in local polar and quadrant, min over N=100, 19, 5")
     add("V-E", "than SUpDEq-Natural-MCA for 98\\% of subjects and than FSP-AE", "98", worse(100, BARY, NN, "polar"), "rows, % local polar Bary > Natural, N=100")
@@ -267,10 +320,11 @@ def entries():
         row = thr[(thr.method == m) & (thr.N == n)].iloc[0]
         cols = ["H_az0_el0", "H_az45_el0", "H_az90_el0", "V_az0_el0", "V_az0_el45", "D60_az0_el0"]
         return 100 * (np.exp(np.mean([abs(np.log(row[k] / ref[k])) for k in cols])) - 1)
-    for n, pr, pf, sup in ((19, "3", "12", ("13", "19")), (5, "7", "29", ("16", "18"))):
-        t = "changes the six thresholds by 3\\% on average" if n == 19 else "the corresponding values are 7\\%, 29\\%, and 16--18\\%"
+    for n, pr, pf, ph, sup in ((19, "3", "12", "24", ("13", "19")), (5, "7", "29", "28", ("16", "18"))):
+        t = "changes the six thresholds by 3\\% on average" if n == 19 else "the corresponding values are 7\\%, 29\\%, 28\\%, and 16--18\\%"
         add("V-F", t, pr, err("RANF", n), f"thresholds_summary.csv, mean |log ratio| to Measured, RANF N={n}")
         add("V-F", "compared with 12\\% for FSP-AE" if n == 19 else t, pf, err("FSP_AE", n), f"the same, FSP-AE N={n}")
+        add("V-F", "24\\% for HRIR-Former" if n == 19 else t, ph, err(HF, n), f"the same, HRIR-Former N={n}")
         sv = [err(m, n) for m in (SH, MCA, NN, BARY) if ((thr.method == m) & (thr.N == n)).any()]
         tt = "13--19\\% for the SUpDEq configurations" if n == 19 else t
         add("V-F", tt, sup[0], min(sv), f"the same, SUpDEq configurations N={n}, min")
@@ -279,6 +333,10 @@ def entries():
         add("V-F", "(\\(3.9^\\circ\\) and \\(5.2^\\circ\\) at \\(N=19\\), against \\(6.0^\\circ\\))", p,
             thr[(thr.method == m) & (thr.N == 19)].V_az0_el45.iloc[0], f"thresholds_summary.csv V(0,45), {m} N=19")
     add("V-F", "(\\(3.9^\\circ\\) and \\(5.2^\\circ\\) at \\(N=19\\), against \\(6.0^\\circ\\))", "6.0", ref.V_az0_el45, "thresholds_summary.csv Measured V(0,45)")
+    t = "(\\(1.22^\\circ\\) and \\(1.12^\\circ\\) at \\(N=19\\) and \\(N=5\\), against \\(1.69^\\circ\\))"
+    for n, p in ((19, "1.22"), (5, "1.12")):
+        add("V-F", t, p, thr[(thr.method == HF) & (thr.N == n)].H_az0_el0.iloc[0], f"thresholds_summary.csv H(0,0), HRIR-Former N={n}")
+    add("V-F", t, "1.69", ref.H_az0_el0, "thresholds_summary.csv Measured H(0,0)")
 
     # discussion: aliasing, template-matched observer, observer errors, calibration, boundary ring
     energy["r"] = energy.trace_sparse_fit / energy.trace_reference_order6
@@ -345,12 +403,42 @@ def entries():
     add("VI", "extends the comparison only to order 11", "11", max(orders), "order_sensitivity_cells.csv highest order")
     ch = (bound.airm_excl_m45 / bound.airm_all - 1).abs()
     add("VI", "changes mean AIRM by at most 9\\%", "9", 100 * ch.max(), "boundary_sensitivity_cells.csv, max |excluding -45 deg / all - 1|")
-    same = all((bound[bound.N == n].sort_values("airm_all").method.tolist()
-                == bound[bound.N == n].sort_values("airm_excl_m45").method.tolist()) for n in bound.N.unique())
-    add("VI", "and no ranking", "1", float(same), "boundary_sensitivity_cells.csv, ranking by mean AIRM unchanged at every N")
+    changed = {n: (bound[bound.N == n].sort_values("airm_all").method.tolist(),
+                   bound[bound.N == n].sort_values("airm_excl_m45").method.tolist()) for n in bound.N.unique()}
+    changed = {n: (a, b) for n, (a, b) in changed.items() if a != b}
+    one = list(changed) == [19] and [m for m, k in zip(*changed[19]) if m != k] == [HF, NN]
+    add("VI", "and the ranking only at \\(N=19\\), where SUpDEq-Natural-MCA and HRIR-Former change places", "1", float(one),
+        "boundary_sensitivity_cells.csv, ranking by mean AIRM changes only at N=19, by HRIR-Former and Natural swapping")
+    rk = s.set_index(["N", "variant"]).ranking
+    prim, mon = "primary (SH 6, sigma_mon 1.25 dB)", "sigma_mon 2.62 dB"
+    t = "It leaves the order-6 method ranking unchanged at \\(N=19\\) and \\(N=5\\); at \\(N=3\\), FSP-AE and HRIR-Former change places"
+    flip = lambda r: r.split(" < ")
+    a3, b3 = flip(rk[(3, prim)]), flip(rk[(3, mon)])
+    ok = rk[(19, prim)] == rk[(19, mon)] and rk[(5, prim)] == rk[(5, mon)] and \
+        [m for m, k in zip(a3, b3) if m != k] == [HF, "FSP_AE"]
+    add("VI", t, "1", float(ok), "sensitivity_rankings.csv, primary vs sigma_mon 2.62 dB rankings at N=19, 5, 3")
     loss = 100 * (1 - signed.loc["FSP_AE"].fracMoreInfo)
     add("VI", "FSP-AE shows at 71--96\\% of directions", "71", loss.min(), "signed_scale.csv 1 - fracMoreInfo, FSP-AE, min over N")
     add("VI", "FSP-AE shows at 71--96\\% of directions", "96", loss.max(), "the same, max")
+    hfdir = ROOT / "ml_comparator_research" / "hrir_former"
+    hp = re.search(r"^LR, BETAS, WEIGHT_DECAY, EPOCHS, BATCH = ([^,]+), \(([^)]+)\), ([^,]+), (\d+), (\d+)$",
+                   (hfdir / "train_hrir_former.py").read_text(), re.M)
+    add("IV-B", "learning rate \\(3\\times10^{-4}\\)", "3e-4", float(hp.group(1)), "train_hrir_former.py LR")
+    add("IV-B", "weight decay 0.01)", "0.01", float(hp.group(3)), "train_hrir_former.py WEIGHT_DECAY")
+    add("IV-B", "batch size (8)", "8", int(hp.group(5)), "train_hrir_former.py BATCH")
+    add("IV-B", "number of epochs (500)", "500", int(hp.group(4)), "train_hrir_former.py EPOCHS")
+    proto = json.loads((ROOT / "ml_comparator_research" / "comparator_protocol" / "outputs" / "hu_hrtfformer_protocol.json").read_text())
+    add("IV-B", "on the 162 training subjects", "162", len(proto["trainSubjectIds"]), "hu_hrtfformer_protocol.json trainSubjectIds")
+    rc = json.loads((hfdir / "results" / "reproduction_comparison.json").read_text())
+    rel, rep_ = rc["released"]["held_out_by_training_split"], rc["reproduced"]["held_out_by_training_split"]
+    add("IV-B", "retrained with 19 known directions", "19", rc["num_known"], "reproduction_comparison.json num_known")
+    add("IV-B", "on the 19 subjects that this split holds out", "19", rel["num_subjects"], "reproduction_comparison.json num_subjects")
+    for key, text, pr, pl in (("nmse_db", "normalised mean-square error \\(-5.90\\) against \\(-6.13\\)~dB", "-5.90", "-6.13"),
+                              ("cosine_distance", "cosine distance 0.272 against 0.256", "0.272", "0.256"),
+                              ("itd_error_us", "ITD error 22.0 against 23.7~\\textmu s", "22.0", "23.7"),
+                              ("ild_error_db", "ILD error 1.18 against 1.23~dB", "1.18", "1.23")):
+        add("IV-B", text, pr, rep_[key], f"reproduction_comparison.json reproduced {key}")
+        add("IV-B", text, pl, rel[key], f"reproduction_comparison.json released {key}")
     return E
 
 

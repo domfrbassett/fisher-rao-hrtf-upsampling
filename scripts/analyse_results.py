@@ -30,7 +30,7 @@ import fisher_lib as F
 # Median effective PGE noise fitted to the SONICOM localisation responses (scripts/pge_calibration).
 SIGMA_MON_LOCALISATION = 2.62
 
-METHODS = ["SUpDEq_SH", "SUpDEq_MCA", "SUpDEq_NN_MCA_6dB", "SUpDEq_Bary_MCA_6dB", "RANF", "FSP_AE"]
+METHODS = ["SUpDEq_SH", "SUpDEq_MCA", "SUpDEq_NN_MCA_6dB", "SUpDEq_Bary_MCA_6dB", "RANF", "FSP_AE", "HRIR_Former"]
 RETENTIONS = [100, 19, 5, 3]
 METRICS = {
     "LSD": "LSDdB_16k",

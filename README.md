@@ -34,7 +34,7 @@ results/
                              template-matched sensitivity, cue-field roughness)
   audits/                    Barumerli response covariances used for the ellipse figure
   pge_calibration/           per-participant sigma_spectral fits
-ml_comparator_research/      how the RANF and FSP-AE fields were produced: the shared protocol
+ml_comparator_research/      how the RANF, FSP-AE and HRIR-Former fields were produced: the shared protocol
                              (comparator_protocol/outputs/hu_hrtfformer_protocol.json: seed-0
                              162/41 subject split and the four sparse masks), the SONICOM adapters,
                              and the staging of their complete model-generated fields
@@ -46,8 +46,10 @@ requirements.txt             Python packages for scripts/
 
 - SONICOM `P####_FreeFieldCompMinPhase_48kHz.sofa` files (measured HRIRs with interaural delays),
   41 held-out subjects, retention levels N = 100, 19, 5 and 3 directions.
-- Methods: SUpDEq-SH, SUpDEq-MCA, SUpDEq-Natural-MCA, SUpDEq-Bary-MCA, RANF and FSP-AE. RANF and
-  FSP-AE are evaluated on their complete model-generated fields, without retained-node replacement.
+- Methods: SUpDEq-SH, SUpDEq-MCA, SUpDEq-Natural-MCA, SUpDEq-Bary-MCA, RANF, FSP-AE and HRIR-Former.
+  The three neural methods are evaluated on their complete model-generated fields, without retained-node
+  replacement. HRIR-Former was retrained on the protocol split
+  ([`ml_comparator_research/hrir_former/`](ml_comparator_research/hrir_former/README.md)).
 - Common 16 kHz low-pass filtering: every field, reference and reconstructed, is low-passed with the same
   linear-phase FIR before feature extraction, and the gammatone filterbank stops at 16 kHz. This
   applies to the Fisher cues and to the Bayesian observer. LSD is reported over 20 Hz to 16 kHz for
@@ -155,11 +157,12 @@ J_target' J_recon needed for that observer; split the subjects across parallel p
 full run. Then:
 
 ```bash
-python scripts/template_matched_sensitivity.py      # reads results/evaluation_tensors*
+python scripts/template_matched_sensitivity.py results/evaluation
 ```
 
-With the Zenodo tensor files, which include the cross terms, run
-`python scripts/template_matched_sensitivity.py results/evaluation` instead.
+The tensor files in `results/evaluation` include the cross terms: for the six original methods they come
+from the "tensors" runs (`results/evaluation_tensors*`, the script's default roots), for HRIR-Former from
+its "method" runs. The Zenodo tensor files also include them.
 
 Outputs: `results/evaluation/analysis/template_matched_rows.csv` (per subject x method x
 retention level) and `template_matched_summary.csv` (medians over subjects), each for all cues and
@@ -186,8 +189,11 @@ run_evaluation("orders", [10 37 73 89 141 168 191], "evaluation_orders_w1")   % 
 then
 
 ```bash
-python scripts/order_sensitivity.py "results/evaluation_orders_w*"
+python scripts/order_sensitivity.py "results/evaluation_orders_w*" "results/evaluation_hf_w*"
 ```
+
+The HRIR-Former "method" runs (`run_evaluation("method", ...)`) store Gram matrices at orders 4 to 11 as
+well, so their folders are read alongside the "orders" runs.
 
 writes `order_sensitivity_rows.csv`, `order_sensitivity_cells.csv`, `order_sensitivity_tau.csv` and
 `order_sensitivity_thresholds.csv` to `results/evaluation/analysis/`.
@@ -236,7 +242,7 @@ project folder:
 
 ```
 dependencies/                        toolboxes and SONICOM SOFA files (EXTERNAL_DEPENDENCIES.md)
-ml_sofas_without_node_replacement/   RANF and FSP-AE test fields, <METHOD>/N###/Sonicom_<id>.sofa
+ml_sofas_without_node_replacement/   RANF, FSP-AE and HRIR-Former test fields, <METHOD>/N###/Sonicom_<id>.sofa
 results/evaluation/metric_tensors/   tensor files behind results/evaluation/full_evaluation_summary.csv,
                                      one folder per subject, copied from the worker named in its
                                      sourceWorker column
@@ -245,7 +251,9 @@ results/evaluation_w1 ... w15/       the parallel "full" runs (signal, Fisher, o
                                      worker's copy is used
 results/evaluation_tensors_w1 ... w4/  "tensors" runs: the same tensors plus the cross terms read by
                                      scripts/template_matched_sensitivity.py
-results/evaluation_sequential/       "fisher" run of all 984 rows without the observer; its signal
+results/evaluation_hf_w1 ... w8/     HRIR-Former "method" runs (observer, Gram matrices at orders 4 to 11,
+                                     cross terms), merged into results/evaluation
+results/evaluation_sequential/       "fisher" run of the six original methods' 984 rows without the observer; its signal
                                      and Fisher values are identical to the reported ones
 results/evaluation_smoke/            smoke run (subject 10, 20 observer repetitions), made before the
                                      closed-hull check for SUpDEq-Bary was added

@@ -1,6 +1,6 @@
 \begin{table}[!t]
 \centering
-\caption{Method ranking by cohort-mean AIRM (best first) under the primary settings and under changes to the SH order of the cue fit and to the spectral noise weight, over the methods applicable at each retention level. All settings: the ranking is identical under all four.}
+\caption{Method ranking by cohort-mean AIRM (best first) under the primary settings and under changes to the SH order of the cue fit and to the spectral noise weight, over the methods applicable at each retention level. SH: SUpDEq-SH; MCA: SUpDEq-MCA; Nat: SUpDEq-Natural-MCA; Bary: SUpDEq-Bary-MCA; FSP: FSP-AE; HF: HRIR-Former.}
 \label{tab:sensitivity}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -8,16 +8,25 @@
 \toprule
 $N$ & Setting & Ranking \\
 \midrule
-100 & Primary & Nat \(<\) FSP \(<\) RANF \(<\) Bary \(<\) SH \(<\) MCA \\
- & SH order 4 & FSP \(<\) RANF \(<\) Nat \(<\) Bary \(<\) SH \(<\) MCA \\
- & SH order 8 & Nat \(<\) Bary \(<\) RANF \(<\) FSP \(<\) MCA \(<\) SH \\
- & \(\sigma_{\mathrm{mon}}=2.62\)~dB & RANF \(<\) FSP \(<\) Nat \(<\) Bary \(<\) SH \(<\) MCA \\
+100 & Primary & Nat \(<\) FSP \(<\) RANF \(<\) Bary \(<\) HF \(<\) SH \(<\) MCA \\
+ & SH order 4 & FSP \(<\) RANF \(<\) Nat \(<\) Bary \(<\) HF \(<\) SH \(<\) MCA \\
+ & SH order 8 & Nat \(<\) Bary \(<\) RANF \(<\) FSP \(<\) HF \(<\) MCA \(<\) SH \\
+ & \(\sigma_{\mathrm{mon}}=2.62\)~dB & RANF \(<\) FSP \(<\) Nat \(<\) Bary \(<\) HF \(<\) SH \(<\) MCA \\
 \addlinespace
-19 & All settings & RANF \(<\) FSP \(<\) Nat \(<\) Bary \(<\) SH \(<\) MCA \\
+19 & Primary & RANF \(<\) FSP \(<\) HF \(<\) Nat \(<\) Bary \(<\) SH \(<\) MCA \\
+ & SH order 4 & RANF \(<\) FSP \(<\) Nat \(<\) HF \(<\) Bary \(<\) SH \(<\) MCA \\
+ & SH order 8 & RANF \(<\) HF \(<\) FSP \(<\) Nat \(<\) Bary \(<\) SH \(<\) MCA \\
+ & \(\sigma_{\mathrm{mon}}=2.62\)~dB & RANF \(<\) FSP \(<\) HF \(<\) Nat \(<\) Bary \(<\) SH \(<\) MCA \\
 \addlinespace
-5 & All settings & RANF \(<\) FSP \(<\) SH \(<\) MCA \\
+5 & Primary & RANF \(<\) FSP \(<\) HF \(<\) SH \(<\) MCA \\
+ & SH order 4 & RANF \(<\) FSP \(<\) HF \(<\) SH \(<\) MCA \\
+ & SH order 8 & RANF \(<\) HF \(<\) FSP \(<\) SH \(<\) MCA \\
+ & \(\sigma_{\mathrm{mon}}=2.62\)~dB & RANF \(<\) FSP \(<\) HF \(<\) SH \(<\) MCA \\
 \addlinespace
-3 & All settings & RANF \(<\) FSP \(<\) SH \(<\) MCA \\
+3 & Primary & RANF \(<\) HF \(<\) FSP \(<\) SH \(<\) MCA \\
+ & SH order 4 & RANF \(<\) FSP \(<\) HF \(<\) SH \(<\) MCA \\
+ & SH order 8 & RANF \(<\) HF \(<\) FSP \(<\) SH \(<\) MCA \\
+ & \(\sigma_{\mathrm{mon}}=2.62\)~dB & RANF \(<\) FSP \(<\) HF \(<\) SH \(<\) MCA \\
 \bottomrule
 \end{tabular}
 \end{table}

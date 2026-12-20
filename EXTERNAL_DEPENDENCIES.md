@@ -17,7 +17,7 @@ Expected locations, relative to the project root (all set in `matlab/fisher_rao_
 - `dependencies/AuditoryToolbox/`
 - `dependencies/SUpDEq-master/SUpDEq-master/` with its `thirdParty/` folder (AKtools, SOFiA, SFS,
   TriangleRayIntersection)
-- `ml_sofas_without_node_replacement/<METHOD>/N###/Sonicom_<id>.sofa` for RANF and FSP-AE
+- `ml_sofas_without_node_replacement/<METHOD>/N###/Sonicom_<id>.sofa` for RANF, FSP-AE and HRIR-Former
 
 The dataset and comparator folders can be moved with the `DatasetRoot` and `ComparatorRoot`
 options of `fisher_rao_config`. The toolbox installations are used unmodified; two compatibility
@@ -29,6 +29,7 @@ The repository provides wrappers for the comparator protocol. The external metho
 
 - RANF: Masuyama et al., Retrieval-Augmented Neural Field for HRTF upsampling/personalisation.
 - FSP-AE: Ito et al., spatial upsampling of HRTFs using a neural network conditioned on source position and frequency.
+- HRIR-Former: Xu et al., grid-free time-domain reconstruction of HRIRs with a spatially encoded transformer (retrained here; see `ml_comparator_research/hrir_former/README.md`).
 
 Generated SOFA files, model checkpoints, and local training work directories should remain outside git.
 

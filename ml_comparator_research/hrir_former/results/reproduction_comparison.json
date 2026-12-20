@@ -1,0 +1,36 @@
+{
+ "mat": "..\\HRIR-Former\\data\\SONICOM_aligned_withoutMinPhase.mat",
+ "num_known": 19,
+ "released": {
+  "held_out_by_training_split": {
+   "nmse_db": -6.126399949994188,
+   "cosine_distance": 0.25596759925803847,
+   "itd_error_us": 23.688635207185683,
+   "ild_error_db": 1.2294310833278455,
+   "num_subjects": 19
+  },
+  "test_script_split": {
+   "nmse_db": -7.724764582610591,
+   "cosine_distance": 0.17806941472994717,
+   "itd_error_us": 16.661688900688038,
+   "ild_error_db": 1.0129826508070294,
+   "num_subjects": 19
+  }
+ },
+ "reproduced": {
+  "held_out_by_training_split": {
+   "nmse_db": -5.896487547943981,
+   "cosine_distance": 0.2717569182344869,
+   "itd_error_us": 22.032145306519766,
+   "ild_error_db": 1.181269131208721,
+   "num_subjects": 19
+  },
+  "test_script_split": {
+   "nmse_db": -8.334720860505849,
+   "cosine_distance": 0.16259945457036404,
+   "itd_error_us": 14.703767615760716,
+   "ild_error_db": 0.984547147625371,
+   "num_subjects": 19
+  }
+ }
+}
