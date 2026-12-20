@@ -1,4 +1,4 @@
-function run_evaluation(phase, subjectIds, resultsName)
+function run_evaluation(phase, subjectIds, resultsName, methodName)
 % RUN_EVALUATION  Entry point for the reported 41-subject SONICOM
 % comparison (common 16 kHz cue band, fail-closed reconstructions, complete
 % model-generated RANF/FSP-AE fields, one combined run for all methods).
@@ -28,15 +28,21 @@ function run_evaluation(phase, subjectIds, resultsName)
 %                                         orders 4 to 11 -> results/<name>
 %                                         (default evaluation_orders); read by
 %                                         scripts/order_sensitivity.py
+%   run_evaluation("method", ids, name, method)
+%                                         "full" for one method only, with Gram
+%                                         matrices at SH orders 4 to 11, written to
+%                                         results/<name>; merged into
+%                                         results/evaluation by merge_worker_runs
 %
 % The "fisher" and "perceptual" phases write to the same results folder and
 % both resume from the checkpoint, so either can be interrupted and rerun.
 % Settings are in matlab/fisher_rao_config.m.
 
     arguments
-        phase (1, 1) string {mustBeMember(phase, ["smoke", "fisher", "perceptual", "full", "tensors", "orders"])}
+        phase (1, 1) string {mustBeMember(phase, ["smoke", "fisher", "perceptual", "full", "tensors", "orders", "method"])}
         subjectIds double = []
         resultsName (1, 1) string = "evaluation"
+        methodName (1, 1) string = ""
     end
 
     root = string(fileparts(mfilename("fullpath")));
@@ -65,6 +71,12 @@ function run_evaluation(phase, subjectIds, resultsName)
             end
             cfg = fisher_rao_config(ResultsName=resultsName, ...
                 SubjectIds=subjectIds, RunPerceptual=false, ExportShOrders=4:11);
+        case "method"
+            assert(~isempty(subjectIds) && strlength(methodName) > 0, ...
+                "Pass the subject IDs, the results name and the method.");
+            cfg = fisher_rao_config(ResultsName=resultsName, ...
+                SubjectIds=subjectIds, RunPerceptual=true, ...
+                PerceptualExperiments=300, Methods=methodName, ExportShOrders=4:11);
         case "full"
             assert(~isempty(subjectIds), "Pass the subject IDs for this worker.");
             cfg = fisher_rao_config(ResultsName=resultsName, ...

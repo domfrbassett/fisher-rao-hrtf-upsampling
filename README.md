@@ -67,14 +67,15 @@ requirements.txt             Python packages for scripts/
 ### 1. Evaluation (MATLAB)
 
 Requires MATLAB (Signal Processing and Statistics toolboxes), AMT 1.6 with the SOFA Toolbox, SUpDEq
-and its bundled third-party code, the SONICOM SOFA files under `dependencies/`, and the RANF and
-FSP-AE reconstructions under `ml_sofas_without_node_replacement/<METHOD>/N###/Sonicom_<id>.sofa`.
+and its bundled third-party code, the SONICOM SOFA files under `dependencies/`, and the RANF,
+FSP-AE and HRIR-Former reconstructions under `ml_sofas_without_node_replacement/<METHOD>/N###/Sonicom_<id>.sofa`.
 None of these are distributed here; see [`EXTERNAL_DEPENDENCIES.md`](EXTERNAL_DEPENDENCIES.md).
 
 ```matlab
 run_evaluation("smoke")                                         % one subject, quick check
 run_evaluation("fisher")                                        % all rows, no observer
 run_evaluation("full", [10 37 73 89 141 168 191], "evaluation_w1")   % one worker
+run_evaluation("method", [10 22 26 30 32], "evaluation_hf_w1", "HRIR_Former")   % one method, one worker
 ```
 
 Every setting is in `matlab/fisher_rao_config.m`; the phases above only choose the output folder,
@@ -86,11 +87,12 @@ parallel `"full"` workers, one MATLAB process each, and merging them:
 
 ```matlab
 addpath matlab/postprocessing
-merge_worker_runs           % results/evaluation_w* -> results/evaluation
+merge_worker_runs           % results/evaluation_w*, then evaluation_hf_w* -> results/evaluation
 ```
 
-Workers are merged in order, and a later worker replaces every row of any subject it contains, so a
-subject interrupted in one worker can simply be rerun in a new one. The merge checks that every
+Workers are merged in order, and a later worker replaces every row of any subject x method it
+contains, so a subject interrupted in one worker can simply be rerun in a new one, and a one-method
+run adds that method's rows. The merge checks that every
 protocol row is present exactly once and that every observer row used 300 repetitions. The
 Barumerli response covariances for the ellipse figure come from
 `matlab/postprocessing/compute_barumerli_response_covariance.m`.

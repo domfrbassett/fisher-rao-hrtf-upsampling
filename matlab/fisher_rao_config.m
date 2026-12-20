@@ -12,9 +12,10 @@ function cfg = fisher_rao_config(options)
 %   PerceptualExperiments  observer repetitions per direction (default 300)
 %   CueBandHz              common cue band (default 16000; Inf = full band)
 %   DatasetRoot            SONICOM SOFA root (default dependencies/Sonicom_HRTFs)
-%   ComparatorRoot         RANF/FSP-AE fields, <root>/<METHOD>/N###/Sonicom_<id>.sofa
+%   ComparatorRoot         RANF/FSP-AE/HRIR-Former fields, <root>/<METHOD>/N###/Sonicom_<id>.sofa
 %                          (default ml_sofas_without_node_replacement)
 %   ExportShOrders         SH orders of the stored per-family Gram matrices (default [4 6 8])
+%   Methods                methods to evaluate (default: all seven)
 %
 % Data convention used throughout the engine:
 %   field.r           [Ndir x 3] unit Cartesian source directions
@@ -34,6 +35,7 @@ function cfg = fisher_rao_config(options)
         options.DatasetRoot (1, 1) string = ""
         options.ComparatorRoot (1, 1) string = ""
         options.ExportShOrders (1, :) double {mustBeInteger, mustBePositive} = [4, 6, 8]
+        options.Methods (1, :) string = string.empty
     end
 
     studyRoot = string(fileparts(fileparts(mfilename("fullpath"))));
@@ -94,7 +96,11 @@ function cfg = fisher_rao_config(options)
 
     cfg.methods = ["SUpDEq_SH", "SUpDEq_MCA", ...
         "SUpDEq_NN_MCA_6dB", "SUpDEq_Bary_MCA_6dB", ...
-        "RANF", "FSP_AE"];
+        "RANF", "FSP_AE", "HRIR_Former"];
+    if ~isempty(options.Methods)
+        assert(all(ismember(options.Methods, cfg.methods)), "Unknown method in Methods.");
+        cfg.methods = options.Methods;
+    end
 
     cfg.externalComparators.alignedRoot = fullfile(studyRoot, ...
         "ml_sofas_without_node_replacement");
@@ -102,7 +108,7 @@ function cfg = fisher_rao_config(options)
         cfg.externalComparators.alignedRoot = options.ComparatorRoot;
     end
     assert(isfolder(cfg.externalComparators.alignedRoot), ...
-        "RANF/FSP-AE comparator folder does not exist: %s", ...
+        "ML comparator folder does not exist: %s", ...
         cfg.externalComparators.alignedRoot);
 
     %% HRTF spectra

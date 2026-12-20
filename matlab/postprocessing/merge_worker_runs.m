@@ -2,18 +2,20 @@ function merge_worker_runs(workerNames)
 % MERGE_WORKER_RUNS  Combine parallel worker folders results/<name> into
 % results/evaluation.
 %
-% Workers are listed in priority order: if a subject x method x retention
-% row appears in more than one worker (e.g. a worker that stopped part-way
-% through a subject and was restarted elsewhere), the row from the LATER
-% worker in the list is kept, and its tensor files overwrite the earlier
-% copies. Rows from a subject that a later worker re-ran are taken entirely
-% from that later worker, so no subject mixes rows from two processes.
+% Workers are listed in priority order: for every subject x method that a
+% worker contains, all of its rows are taken from the LAST worker in the
+% list that contains it, and that worker's tensor files overwrite earlier
+% copies. A worker run for one method (run_evaluation("method", ...)) thus
+% adds that method without touching the other methods' rows.
 %
 % Checks that every row of the protocol is present exactly once and that
 % all observer rows used 300 repetitions.
 
     if nargin < 1
         workerNames = "evaluation_w" + string(1:15);
+        hf = dir(fullfile(fileparts(fileparts(fileparts(mfilename("fullpath")))), "results", "evaluation_hf_w*"));
+        hf = hf([hf.isdir]);
+        workerNames = [workerNames, sort(string({hf.name}))];
     end
     root = fileparts(fileparts(fileparts(mfilename("fullpath"))));
     outRoot = fullfile(root, "results", "evaluation");
@@ -32,23 +34,29 @@ function merge_worker_runs(workerNames)
         t = readtable(csv, "TextType", "string");
         t.sourceWorker = repmat(name, height(t), 1);
         if ~isempty(summary)
-            % Later workers take precedence for any subject they contain.
-            summary(ismember(summary.subjectId, unique(t.subjectId)), :) = [];
+            % Later workers take precedence for any subject x method they contain.
+            covered = compose("%d|%s", t.subjectId, t.method);
+            summary(ismember(compose("%d|%s", summary.subjectId, summary.method), covered), :) = [];
         end
         summary = [summary; t]; %#ok<AGROW>
         for sid = unique(t.subjectId).'
             src = fullfile(workerRoot, "metric_tensors", sprintf("subject_%04d", sid));
             dst = fullfile(outRoot, "metric_tensors", sprintf("subject_%04d", sid));
-            if isfolder(dst)
-                rmdir(dst, "s");
+            if ~isfolder(dst)
+                mkdir(dst);
             end
-            copyfile(src, dst);
+            files = dir(fullfile(src, "*.mat"));
+            for f = files.'
+                copyfile(fullfile(src, f.name), fullfile(dst, f.name));
+            end
         end
     end
 
     protocol = jsondecode(fileread(fullfile(root, "ml_comparator_research", ...
         "comparator_protocol", "outputs", "hu_hrtfformer_protocol.json")));
-    nExpected = numel(protocol.testSubjectIds) * 6 * numel(protocol.retentions);
+    addpath(fullfile(root, "matlab"));
+    nMethods = numel(fisher_rao_config(RunPerceptual=false).methods);
+    nExpected = numel(protocol.testSubjectIds) * nMethods * numel(protocol.retentions);
     keys = compose("%d|%d|%s", summary.subjectId, summary.retainedDirections, summary.method);
     assert(height(summary) == nExpected && numel(unique(keys)) == nExpected, ...
         "Expected %d unique rows, found %d rows (%d unique).", nExpected, ...

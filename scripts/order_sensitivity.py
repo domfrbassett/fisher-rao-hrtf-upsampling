@@ -1,7 +1,7 @@
 """Mean AIRM, method rankings and reference thresholds at each stored SH order.
 
 Reads the per-subject tensor files of one or more runs (default results/evaluation_orders*, written by
-run_evaluation("orders", ...)); a subject found in several runs is taken from the last. Tensors are
+run_evaluation("orders", ...)); a file found in several runs is taken from the last. Tensors are
 recomputed from the per-family Gram matrices at sigma_mon = 1.25 dB, or at --sigma-mon, which adds the
 suffix _mon<value> to the output names.
 Usage: python scripts/order_sensitivity.py ["results/evaluation_orders_w*" ...] [--sigma-mon 2.62]
@@ -29,13 +29,15 @@ OUT = REPO / "results" / "evaluation" / "analysis"
 FILE = re.compile(r"(?P<method>.+)_N(?P<n>\d{3})_metric_tensor\.mat$")
 
 
-def subject_folders(patterns):
-    folders = {}
+def subject_files(patterns):
+    files = {}
     for pat in patterns:
         for root in sorted(REPO.glob(pat)):
             for d in sorted((root / "metric_tensors").glob("subject_*")):
-                folders[int(d.name.split("_")[1])] = d
-    return folders
+                sub = files.setdefault(int(d.name.split("_")[1]), {})
+                for p in sorted(d.glob("*_metric_tensor.mat")):
+                    sub[p.name] = p
+    return files
 
 
 def nearest(azel, az, el):
@@ -44,8 +46,8 @@ def nearest(azel, az, el):
 
 def main(patterns, sigma_mon=F.SIGMA["mon"]):
     rows, thr = [], []
-    for sid, d in subject_folders(patterns).items():
-        ref = F.read_tensor_file(d / "reference_metric_tensor.mat")
+    for sid, files in subject_files(patterns).items():
+        ref = F.read_tensor_file(files["reference_metric_tensor.mat"])
         orders = ref["orders"]
         front, side = nearest(ref["azel"], 0, 0), nearest(ref["azel"], 90, 0)
         for o in orders:
@@ -54,14 +56,14 @@ def main(patterns, sigma_mon=F.SIGMA["mon"]):
                         "az0_horizontal": float(F.threshold_deg(g[front], np.array([1.0, 0.0]))),
                         "az0_vertical": float(F.threshold_deg(g[front], np.array([0.0, 1.0]))),
                         "az90_horizontal": float(F.threshold_deg(g[side], np.array([1.0, 0.0])))})
-        for p in sorted(d.glob("*_metric_tensor.mat")):
-            m = FILE.match(p.name)
+        for name, p in sorted(files.items()):
+            m = FILE.match(name)
             if not m:
                 continue
             rec = F.read_tensor_file(p)
             if rec["gram"] is None:
                 continue
-            for o in orders:
+            for o in (o for o in orders if o in rec["orders"]):
                 g = F.tensor_from_gram(ref["gram"], o, sigma_mon, orders=orders)
                 gh = F.tensor_from_gram(rec["gram"], o, sigma_mon, orders=rec["orders"])
                 rows.append({"subjectId": sid, "method": m["method"], "N": int(m["n"]), "order": o,
