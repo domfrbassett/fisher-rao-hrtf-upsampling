@@ -16,6 +16,7 @@ import numpy as np
 import sofar as sf
 import torch
 
+from prepare_hrir_former_data import find_sofa
 from train_hrir_former import ProtocolDataset, protocol_subjects
 
 HERE = Path(__file__).resolve().parent
@@ -54,7 +55,7 @@ def main():
                              item["geo_feat"][None].to(a.device), fuse=True, return_cues=False)[0].cpu().numpy()
                 h = pred * float(item["norm"])
                 ns = h.shape[1] // 2
-                sofa = sf.read_sofa(str(a.sofa_root / pattern.replace("P*", f"P{sid:04d}")), verbose=False)
+                sofa = sf.read_sofa(str(find_sofa(a.sofa_root, pattern, sid)), verbose=False)
                 sofa.Data_IR = np.stack([h[:, :ns], h[:, ns:]], axis=1).astype(np.float64)
                 sf.write_sofa(str(dest / f"Sonicom_{sid}.sofa"), sofa)
         print(f"N={n}: {len(test)} subjects -> {dest}", flush=True)

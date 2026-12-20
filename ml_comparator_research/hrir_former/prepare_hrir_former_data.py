@@ -19,6 +19,14 @@ HERE = Path(__file__).resolve().parent
 PROTOCOL = HERE.parent / "comparator_protocol" / "outputs" / "hu_hrtfformer_protocol.json"
 
 
+def find_sofa(root, pattern, sid):
+    name = pattern.replace("P*", f"P{sid:04d}")
+    matches = list(Path(root).rglob(name))
+    if len(matches) != 1:
+        raise FileNotFoundError(f"Expected one {name} below {root}; found {len(matches)}")
+    return matches[0]
+
+
 def unit_vectors(source_position_deg):
     az, el = np.radians(source_position_deg[:, 0]), np.radians(source_position_deg[:, 1])
     return np.stack([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)], axis=1)
@@ -36,7 +44,7 @@ def main():
     ids = sorted(train + test)
     hl, hr, pos, grid = [], [], [], None
     for sid in ids:
-        sofa = sf.read_sofa(str(a.sofa_root / proto["sofaPattern"].replace("P*", f"P{sid:04d}")), verbose=False)
+        sofa = sf.read_sofa(str(find_sofa(a.sofa_root, proto["sofaPattern"], sid)), verbose=False)
         sp = np.asarray(sofa.SourcePosition, dtype=float)
         if grid is None:
             grid = sp
