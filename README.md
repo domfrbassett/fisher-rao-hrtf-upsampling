@@ -192,7 +192,7 @@ then
 
 ```bash
 python scripts/order_sensitivity.py "results/evaluation_orders_w*" "results/evaluation_hf_w*"
-python scripts/order_sensitivity.py results/evaluation results/evaluation_orders   # from the Zenodo files
+python scripts/order_sensitivity.py results/evaluation   # from the Zenodo files
 ```
 
 The HRIR-Former "method" runs (`run_evaluation("method", ...)`) store Gram matrices at orders 4 to 11 as
@@ -266,15 +266,14 @@ results/evaluation/analysis/cue_fields/reference_cues.npz   cached cue fields (s
 The tensor files are archived on Zenodo, [10.5281/zenodo.23439154](https://doi.org/10.5281/zenodo.23439154), as assembled by
 `python scripts/build_zenodo_pack.py` from the run folders:
 
-- `metric_tensors.zip`: per subject, the reference, the six original methods from the "tensors" runs
-  (cross terms; SH orders 4, 6 and 8) and HRIR-Former from its "method" runs (cross terms; SH orders 4 to
-  11). The tensors equal those of the files behind the summary CSV. Unzip it into `results/evaluation/`.
-- `order_tensors.zip`: per subject, the reference and the six original methods from the "orders" runs
-  (SH orders 4 to 11). Unzip it into `results/`.
+- `metric_tensors.zip`: per subject, the reference and HRIR-Former from the HRIR-Former "method" runs and
+  the six original methods from the "orders" runs. Every file holds the per-cue-family Gram matrices at SH
+  orders 4 to 11 and every reconstruction file the cross terms; the tensors equal those of the files behind
+  the summary CSV, and the Gram matrices and cross terms at orders 4, 6 and 8 equal those of the "tensors"
+  runs. Unzip it into `results/evaluation/`.
 - `SHA256SUMS.txt`: a checksum for every tensor file, with paths relative to `results/`.
 
-With both unzipped, steps 2 and 4, the template-matched observer and the order sensitivity run without
-MATLAB.
+With it unzipped, the analyses of steps 2, 4 and 5 run without MATLAB.
 
 ## Licence
 
