@@ -216,6 +216,12 @@ def entries():
     add("V-D", "and 5.0--16.2~pp for HRIR-Former", "16.2", hq.max(), "the same, max")
 
     # metric relationships (correlations.csv)
+    t = "Within a retention level, AIRM and LSD order about 16\\% of method pairs differently"
+    add("abstract", t, "16", 50 * (1 - corr.loc["LSD", "withinTauMean"]), "(1 - tau)/2, correlations.csv LSD withinTauMean")
+    t = "for seven reconstructions of 41 SONICOM subjects at four retention levels"
+    add("abstract", t, "7", rows.method.nunique(), "full_evaluation_summary.csv methods")
+    add("abstract", t, "41", rows.subjectId.nunique(), "full_evaluation_summary.csv subjects")
+    add("abstract", t, "4", rows.retainedDirections.nunique(), "full_evaluation_summary.csv retention levels")
     add("V-E", "across the 24 method--retention means", "24", corr.loc["LSD", "nCells"], "correlations.csv nCells")
     code = (ROOT / "scripts" / "analyse_results.py").read_text()
     t = "the last two with 95\\% intervals from 1,000 and 300 resamples of subjects"
@@ -305,6 +311,13 @@ def entries():
     add("V-F", "decrease with order up to order 11 without converging", "11", ot.index.max(), "order_sensitivity_thresholds.csv highest order")
     add("V-F", "the frontal horizontal threshold is stable ($1.5$--$1.7^\\circ$)", "1.5", ot.az0_horizontal.min(), "order_sensitivity_thresholds.csv H(0,0), min over orders 4-11")
     add("V-F", "the frontal horizontal threshold is stable ($1.5$--$1.7^\\circ$)", "1.7", ot.az0_horizontal.max(), "the same, max")
+    fl = csv_("cue_fields/roughness_floor.csv").set_index(["cue", "axis"]).loc[("PGE", "azimuth")]
+    t = "it fits the PGE \\(d'^2\\) with a median rms residual in \\(\\ln d'^2\\) of 0.26, against 0.07 for a power law"
+    add("V-F", t, "0.26", fl.rms_log_resid_smooth_floor_median, "roughness_floor.csv PGE azimuth, smooth + floor")
+    add("V-F", t, "0.07", fl.rms_log_resid_power_median, "roughness_floor.csv PGE azimuth, power law")
+    add("V-F", "over azimuthal separations of 5--$40^\\circ$", "40", int(fl.separations_deg.split("-")[1]), "roughness_floor.csv separations_deg")
+    add("V-F", "a power law plus a constant fits best with the constant at zero", "1", float(fl.power_floor_c_over_dprime2_5deg_median < 1e-6),
+        f"roughness_floor.csv, median constant {fl.power_floor_c_over_dprime2_5deg_median:.1e} of d'^2 at 5 deg")
     add("V-F", "grows approximately as $\\delta^{1.0}$", "1.0", rough.loc[("PGE", "azimuth"), "dprime2_exponent_median"], "roughness_summary.csv PGE azimuth exponent")
     add("V-F", "and $\\delta^{0.6}$ with elevational separation", "0.6", rough.loc[("PGE", "elevation"), "dprime2_exponent_median"], "roughness_summary.csv PGE elevation exponent")
     rc = (ROOT / "scripts" / "cue_fields" / "cue_roughness.py").read_text()

@@ -101,6 +101,10 @@ V-D,but by 5.0--11.5~pp for RANF,5.0,5.04325,"cell_summary.csv quadrant, RANF, m
 V-D,but by 5.0--11.5~pp for RANF,11.5,11.4771,"the same, max",True,True
 V-D,and 5.0--16.2~pp for HRIR-Former,5.0,4.99438,"cell_summary.csv quadrant, HRIR-Former, min",True,True
 V-D,and 5.0--16.2~pp for HRIR-Former,16.2,16.2446,"the same, max",True,True
+abstract,"Within a retention level, AIRM and LSD order about 16\% of method pairs differently",16,15.7114,"(1 - tau)/2, correlations.csv LSD withinTauMean",True,True
+abstract,for seven reconstructions of 41 SONICOM subjects at four retention levels,7,7,full_evaluation_summary.csv methods,True,True
+abstract,for seven reconstructions of 41 SONICOM subjects at four retention levels,41,41,full_evaluation_summary.csv subjects,True,True
+abstract,for seven reconstructions of 41 SONICOM subjects at four retention levels,4,4,full_evaluation_summary.csv retention levels,True,True
 V-E,across the 24 method--retention means,24,24,correlations.csv nCells,True,True
 V-E,"the last two with 95\% intervals from 1,000 and 300 resamples of subjects",1000,1000,"analyse_results.py, bootstrap_subjects default (row-wise intervals)",True,True
 V-E,"the last two with 95\% intervals from 1,000 and 300 resamples of subjects",300,300,"analyse_results.py, within-condition intervals",True,True
@@ -179,6 +183,10 @@ V-F,"(frontal vertical: $6.0^\circ$, $4.5^\circ$, and $2.4^\circ$",2.4,2.41551,"
 V-F,decrease with order up to order 11 without converging,11,11,order_sensitivity_thresholds.csv highest order,True,True
 V-F,the frontal horizontal threshold is stable ($1.5$--$1.7^\circ$),1.5,1.52392,"order_sensitivity_thresholds.csv H(0,0), min over orders 4-11",True,True
 V-F,the frontal horizontal threshold is stable ($1.5$--$1.7^\circ$),1.7,1.69921,"the same, max",True,True
+V-F,"it fits the PGE \(d'^2\) with a median rms residual in \(\ln d'^2\) of 0.26, against 0.07 for a power law",0.26,0.256798,"roughness_floor.csv PGE azimuth, smooth + floor",True,True
+V-F,"it fits the PGE \(d'^2\) with a median rms residual in \(\ln d'^2\) of 0.26, against 0.07 for a power law",0.07,0.0708474,"roughness_floor.csv PGE azimuth, power law",True,True
+V-F,over azimuthal separations of 5--$40^\circ$,40,40,roughness_floor.csv separations_deg,True,True
+V-F,a power law plus a constant fits best with the constant at zero,1,1,"roughness_floor.csv, median constant 1.2e-10 of d'^2 at 5 deg",True,True
 V-F,grows approximately as $\delta^{1.0}$,1.0,0.972948,roughness_summary.csv PGE azimuth exponent,True,True
 V-F,and $\delta^{0.6}$ with elevational separation,0.6,0.559981,roughness_summary.csv PGE elevation exponent,True,True
 V-F,with azimuthal separation $\delta$ (5--$20^\circ$),5,5,"cue_roughness.py FIT, azimuth",True,True
@@ -203,6 +211,14 @@ V-F,"(\(3.9^\circ\) and \(5.2^\circ\) at \(N=19\), against \(6.0^\circ\))",6.0,5
 V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.22,1.2241,"thresholds_summary.csv H(0,0), HRIR-Former N=19",True,True
 V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.12,1.12259,"thresholds_summary.csv H(0,0), HRIR-Former N=5",True,True
 V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.69,1.68562,"thresholds_summary.csv Measured H(0,0)",True,True
+IV,Over the 41 subjects and the 96 directions shown,41,41,response_covariance_shape.json subjects,True,True
+IV,Over the 41 subjects and the 96 directions shown,96,96,response_covariance_shape.json directions,True,True
+IV,close to circular (median axis ratio 1.10),1.10,1.09758,response_covariance_shape.json response_axis_ratio_median,True,True
+IV,are elongated (median 2.05),2.05,2.0474,response_covariance_shape.json bound_axis_ratio_median,True,True
+IV,"(axis ratio above 1.2, 11\% of cases)",1.2,1.2,response_covariance_shape.json elongated_threshold,True,True
+IV,"(axis ratio above 1.2, 11\% of cases)",11,10.8232,response_covariance_shape.json fraction_response_elongated,True,True
+IV,their major axis lies a median \(12^\circ\) from that of the bound,12,12.1714,response_covariance_shape.json major_axis_angle_deg_median_where_elongated,True,True
+IV,is larger than every predicted threshold,1,1,"thresholds_summary.csv rows of the threshold table, largest 10.83 deg < sigma_motor 14 deg",True,True
 VI,(median factors 1.4 and 1.6),1.4,1.37604,"sparse_fit_energy.csv sparse / dense order-6 trace, N=19, median",True,True
 VI,(median factors 1.4 and 1.6),1.6,1.63657,"sparse_fit_energy.csv sparse / dense order-6 trace, N=100, median",True,True
 VI,raised the mean Fisher trace over the sphere above that of the dense order-6 fit for every subject,1,1,"sparse_fit_energy.csv, ratio > 1 for every subject at N=19, 100",True,True

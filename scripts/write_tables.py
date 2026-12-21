@@ -141,7 +141,7 @@ def tensor_component_table() -> None:
         r"\(e^{-x/2}\)), positive values spurious added cue variation. In parentheses: percentage of directions "
         r"at which the reconstruction carries more information than the reference. N/A: not applicable.}",
         r"\label{tab:tensor_component_means}", r"\scriptsize", r"\setlength{\tabcolsep}{2.4pt}",
-        r"\begin{tabular}{l" + "rrrr" * len(ns) + "}", r"\toprule",
+        r"\begin{adjustbox}{max width=\textwidth}", r"\begin{tabular}{l" + "rrrr" * len(ns) + "}", r"\toprule",
         " & " + " & ".join(rf"\multicolumn{{4}}{{c}}{{\(N={n}\)}}" for n in ns) + r" \\",
         " ".join(rf"\cmidrule(lr){{{2 + 4 * i}-{5 + 4 * i}}}" for i in range(len(ns))),
         "Method & " + " & ".join(["det & anis & orient. & signed"] * len(ns)) + r" \\", r"\midrule",
@@ -158,7 +158,7 @@ def tensor_component_table() -> None:
             cells += [f"{r.determinant:.2f}", f"{r.anisotropy:.2f}", f"{r.orientationDeg:.0f}",
                       signed(ss.signedLogDet.iloc[0]) + f" ({100 * ss.fracMoreInfo.iloc[0]:.0f}\\%)"]
         lines.append(f"{LABELS[m]} & " + " & ".join(cells) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}", ""]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", r"\end{table*}", ""]
     (TABLES / "tensor_component_signed_table_ieee.tex").write_text("\n".join(lines), encoding="utf-8")
 
 
