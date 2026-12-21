@@ -263,7 +263,7 @@ results/evaluation_smoke/            smoke run (subject 10, 20 observer repetiti
 results/evaluation/analysis/cue_fields/reference_cues.npz   cached cue fields (step 3)
 ```
 
-The tensor files are archived on Zenodo, [10.5281/zenodo.23439154](https://doi.org/10.5281/zenodo.23439154), as assembled by
+The tensor files are archived on Zenodo, [10.5281/zenodo.25502351](https://doi.org/10.5281/zenodo.25502351), as assembled by
 `python scripts/build_zenodo_pack.py` from the run folders:
 
 - `metric_tensors.zip`: per subject, the reference and HRIR-Former from the HRIR-Former "method" runs and
@@ -284,6 +284,6 @@ licence.
 
 ## Data access
 
-The SONICOM HRTFs, the toolboxes and the comparator model repositories should be obtained from their original sources. The Fisher information tensors are archived on Zenodo at [10.5281/zenodo.23439154](https://doi.org/10.5281/zenodo.23439154) under CC BY 4.0.
+The SONICOM HRTFs, the toolboxes and the comparator model repositories should be obtained from their original sources. The Fisher information tensors are archived on Zenodo at [10.5281/zenodo.25502351](https://doi.org/10.5281/zenodo.25502351) under CC BY 4.0.
 
 Questions about the evaluation protocol are welcome; please open an issue or contact the author. I'm happy to help make the method as straightforward as possible to apply to other upsampling methods.
