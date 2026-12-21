@@ -158,12 +158,13 @@ J_target' J_recon needed for that observer; split the subjects across parallel p
 full run. Then:
 
 ```bash
-python scripts/template_matched_sensitivity.py results/evaluation
+python scripts/template_matched_sensitivity.py "results/evaluation_tensors*" "results/evaluation_hf_w*"
 ```
 
-The tensor files in `results/evaluation` include the cross terms: for the six original methods they come
-from the "tensors" runs (`results/evaluation_tensors*`, the script's default roots), for HRIR-Former from
-its "method" runs. The Zenodo tensor files also include them.
+The cross terms of the six original methods are in the "tensors" runs and those of HRIR-Former in its
+"method" runs; the files that the "full" runs copied into `results/evaluation` hold none for the six
+original methods. With the Zenodo tensor files unzipped into `results/evaluation`, which hold the cross
+terms of every method, `python scripts/template_matched_sensitivity.py results/evaluation` gives the same rows.
 
 Outputs: `results/evaluation/analysis/template_matched_rows.csv` (per subject x method x
 retention level) and `template_matched_summary.csv` (medians over subjects), each for all cues and
@@ -191,6 +192,7 @@ then
 
 ```bash
 python scripts/order_sensitivity.py "results/evaluation_orders_w*" "results/evaluation_hf_w*"
+python scripts/order_sensitivity.py results/evaluation results/evaluation_orders   # from the Zenodo files
 ```
 
 The HRIR-Former "method" runs (`run_evaluation("method", ...)`) store Gram matrices at orders 4 to 11 as
@@ -261,12 +263,18 @@ results/evaluation_smoke/            smoke run (subject 10, 20 observer repetiti
 results/evaluation/analysis/cue_fields/reference_cues.npz   cached cue fields (step 3)
 ```
 
-The tensor files are archived on Zenodo, [10.5281/zenodo.23439154](https://doi.org/10.5281/zenodo.23439154): the files of the
-`tensors` runs, which include the cross terms and are otherwise numerically identical to the files
-behind the summary CSV. Unzip `metric_tensors.zip` into `results/evaluation/` so that the subject
-folders sit in `results/evaluation/metric_tensors/`; steps 2 and 4 and the first script of step 5
-then run without MATLAB.
-`SHA256SUMS.txt` in the record lists a checksum for every file.
+The tensor files are archived on Zenodo, [10.5281/zenodo.23439154](https://doi.org/10.5281/zenodo.23439154), as assembled by
+`python scripts/build_zenodo_pack.py` from the run folders:
+
+- `metric_tensors.zip`: per subject, the reference, the six original methods from the "tensors" runs
+  (cross terms; SH orders 4, 6 and 8) and HRIR-Former from its "method" runs (cross terms; SH orders 4 to
+  11). The tensors equal those of the files behind the summary CSV. Unzip it into `results/evaluation/`.
+- `order_tensors.zip`: per subject, the reference and the six original methods from the "orders" runs
+  (SH orders 4 to 11). Unzip it into `results/`.
+- `SHA256SUMS.txt`: a checksum for every tensor file, with paths relative to `results/`.
+
+With both unzipped, steps 2 and 4, the template-matched observer and the order sensitivity run without
+MATLAB.
 
 ## Licence
 

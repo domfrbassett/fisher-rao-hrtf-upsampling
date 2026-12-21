@@ -128,13 +128,14 @@ def analyse(roots: list[Path], order: int, sigma_mon: float) -> pd.DataFrame:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("roots", nargs="*", type=Path,
-                    help="result folders (default: results/evaluation_tensors*)")
+    ap.add_argument("roots", nargs="*",
+                    help="result folders or glob patterns relative to the repository (default: results/evaluation_tensors*)")
     ap.add_argument("--order", type=int, default=6)
     ap.add_argument("--sigma-mon", type=float, default=F.SIGMA["mon"])
     ap.add_argument("--out", type=Path, default=REPO / "results" / "evaluation" / "analysis")
     args = ap.parse_args()
-    roots = args.roots or sorted((REPO / "results").glob("evaluation_tensors*"))
+    pats = args.roots or ["results/evaluation_tensors*"]
+    roots = [r for pat in pats for r in (sorted(REPO.glob(pat), key=lambda q: (len(q.name), q.name)) if "*" in pat else [Path(pat)])]
     df = analyse(roots, args.order, args.sigma_mon)
     tag = "" if (args.order, args.sigma_mon) == (6, F.SIGMA["mon"]) else f"_order{args.order}_sm{args.sigma_mon:g}"
     args.out.mkdir(parents=True, exist_ok=True)
