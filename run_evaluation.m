@@ -33,13 +33,20 @@ function run_evaluation(phase, subjectIds, resultsName, methodName)
 %                                         matrices at SH orders 4 to 11, written to
 %                                         results/<name>; merged into
 %                                         results/evaluation by merge_worker_runs
+%   run_evaluation("observer", ids, name) Barumerli observer given the cue field
+%                                         and cue noise of the reference tensor,
+%                                         at the directions of the ellipse figure
+%                                         (matlab/run_matched_observer.m) ->
+%                                         results/<name> (default
+%                                         matched_observer); read by
+%                                         scripts/response_shape.py
 %
 % The "fisher" and "perceptual" phases write to the same results folder and
 % both resume from the checkpoint, so either can be interrupted and rerun.
 % Settings are in matlab/fisher_rao_config.m.
 
     arguments
-        phase (1, 1) string {mustBeMember(phase, ["smoke", "fisher", "perceptual", "full", "tensors", "orders", "method"])}
+        phase (1, 1) string {mustBeMember(phase, ["smoke", "fisher", "perceptual", "full", "tensors", "orders", "method", "observer"])}
         subjectIds double = []
         resultsName (1, 1) string = "evaluation"
         methodName (1, 1) string = ""
@@ -77,6 +84,12 @@ function run_evaluation(phase, subjectIds, resultsName, methodName)
             cfg = fisher_rao_config(ResultsName=resultsName, ...
                 SubjectIds=subjectIds, RunPerceptual=true, ...
                 PerceptualExperiments=300, Methods=methodName, ExportShOrders=4:11);
+        case "observer"
+            if resultsName == "evaluation"
+                resultsName = "matched_observer";
+            end
+            cfg = fisher_rao_config(ResultsName=resultsName, ...
+                SubjectIds=subjectIds, RunPerceptual=false);
         case "full"
             assert(~isempty(subjectIds), "Pass the subject IDs for this worker.");
             cfg = fisher_rao_config(ResultsName=resultsName, ...
@@ -86,7 +99,11 @@ function run_evaluation(phase, subjectIds, resultsName, methodName)
 
     fprintf("run_evaluation(%s) started %s\n", phase, ...
         string(datetime("now")));
-    run_fisher_rao_evaluation(cfg);
+    if phase == "observer"
+        run_matched_observer(cfg);
+    else
+        run_fisher_rao_evaluation(cfg);
+    end
     fprintf("run_evaluation finished %s\n", string(datetime("now")));
 
 end

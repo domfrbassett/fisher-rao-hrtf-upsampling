@@ -2,12 +2,14 @@
 
 `run_evaluation.m` (repository root) is the entry point. It builds the configuration with
 `fisher_rao_config.m` and passes it to `run_fisher_rao_evaluation.m`, which loads the toolboxes and
-then evaluates one subject x retention x method row at a time, checkpointing after each row.
+then evaluates one subject x retention x method row at a time, checkpointing after each row. Its
+"observer" phase passes the configuration to `run_matched_observer.m` instead.
 
 ```
 fisher_rao_config.m          every setting of the reported evaluation, plus the run options
 run_fisher_rao_evaluation.m  toolbox set-up, first subject, methods, sparse masks, run loop
-private/                     the engine's functions (visible only to the two files above)
+run_matched_observer.m       Barumerli observer given the reference tensor's cue field and noise
+private/                     the engine's functions (visible only to the three files above)
 compatibility/               two shims for current MATLAB (see compatibility/README.md)
 postprocessing/              merge_worker_runs.m (parallel workers -> results/evaluation),
                              compute_barumerli_response_covariance.m (ellipse figure input)
@@ -28,7 +30,7 @@ function and, below it, the local functions used only by that function.
 | Reconstruction | `reconstruct_hrtf_field` (SUpDEq), `load_external_comparator_reconstruction` (RANF, FSP-AE), `guard_finite_reconstruction`, `unavailable_reconstruction` | SUpDEq input/output conversion, hull test; SOFA lookup and grid matching |
 | Signal metrics | `evaluate_signal_metrics` | LSD, ILD error |
 | Common cue band | `apply_cue_band_limit`, `cue_band_fhigh`, `convert_field_to_dtf_sofa` | |
-| Fisher tensors | `evaluate_fisher_tensor_airm`, `real_sh_basis_cartesian`, `assert_barumerli_target_coordinates`, `unavailable_fisher_result`, `write_metric_tensor_files` | cue extraction, SH fit, tangent basis, AIRM comparison |
+| Fisher tensors | `evaluate_fisher_tensor_airm`, `extract_fisher_cues`, `fit_sh_cue_field`, `real_sh_basis_cartesian`, `assert_barumerli_target_coordinates`, `unavailable_fisher_result`, `write_metric_tensor_files` | tangent basis, AIRM comparison |
 | Bayesian observer | `create_barumerli_template`, `evaluate_barumerli_model`, `not_run_perceptual_result`, `saved_self_reference_result`, `attach_self_reference_metrics`, `apply_self_reference_to_existing_rows`, `replace_perceptual_summary_row` | |
 | Summary table | `build_airm_summary_table`, `ensure_results_folder` | |
 
