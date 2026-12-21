@@ -112,6 +112,7 @@ python scripts/airm_decomposition.py
 python scripts/write_tables.py              # -> paper/tables/
 python scripts/plot_summary_figures.py      # -> paper/figures/ (AIRM, observer, metric figures)
 python scripts/plot_ellipse_figures.py      # -> paper/figures/ellipse_comparison.png
+python scripts/response_shape.py           # -> response_covariance_shape.json (needs the tensor files)
 ```
 
 The sampling-scheme figure (`paper/figures/sampling_scheme_overview.pdf`), a drawing of the four

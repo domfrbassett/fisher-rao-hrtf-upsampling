@@ -338,6 +338,21 @@ def entries():
         add("V-F", t, p, thr[(thr.method == HF) & (thr.N == n)].H_az0_el0.iloc[0], f"thresholds_summary.csv H(0,0), HRIR-Former N={n}")
     add("V-F", t, "1.69", ref.H_az0_el0, "thresholds_summary.csv Measured H(0,0)")
 
+    # response covariance against the bound (response_covariance_shape.json)
+    rs = json.loads((AN / "response_covariance_shape.json").read_text())
+    t = "Over the 41 subjects and the 96 directions shown"
+    add("IV", t, "41", rs["subjects"], "response_covariance_shape.json subjects")
+    add("IV", t, "96", rs["directions"], "response_covariance_shape.json directions")
+    add("IV", "close to circular (median axis ratio 1.10)", "1.10", rs["response_axis_ratio_median"], "response_covariance_shape.json response_axis_ratio_median")
+    add("IV", "are elongated (median 2.05)", "2.05", rs["bound_axis_ratio_median"], "response_covariance_shape.json bound_axis_ratio_median")
+    t = "(axis ratio above 1.2, 11\\% of cases)"
+    add("IV", t, "1.2", rs["elongated_threshold"], "response_covariance_shape.json elongated_threshold")
+    add("IV", t, "11", 100 * rs["fraction_response_elongated"], "response_covariance_shape.json fraction_response_elongated")
+    add("IV", "their major axis lies a median \\(12^\\circ\\) from that of the bound", "12", rs["major_axis_angle_deg_median_where_elongated"], "response_covariance_shape.json major_axis_angle_deg_median_where_elongated")
+    shown = thr[thr.N.isin([0, 19, 5])]
+    mx = shown[[c for c in thr.columns if c[:2] in ("H_", "V_", "D6")]].to_numpy().max()
+    add("IV", "is larger than every predicted threshold", "1", float(mx < 14), f"thresholds_summary.csv rows of the threshold table, largest {mx:.2f} deg < sigma_motor 14 deg")
+
     # discussion: aliasing, template-matched observer, observer errors, calibration, boundary ring
     energy["r"] = energy.trace_sparse_fit / energy.trace_reference_order6
     for n, p in ((19, "1.4"), (100, "1.6")):

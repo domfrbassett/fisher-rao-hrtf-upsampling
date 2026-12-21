@@ -1,0 +1,18 @@
+{
+ "subjects": 41,
+ "directions": 96,
+ "cases": 3936,
+ "response_axis_ratio_median": 1.0975810779674275,
+ "response_axis_ratio_iqr": [
+  1.0605572992250911,
+  1.1434229457505274
+ ],
+ "bound_axis_ratio_median": 2.047401651155326,
+ "bound_axis_ratio_iqr": [
+  1.630307298392838,
+  2.6266107512134367
+ ],
+ "elongated_threshold": 1.2,
+ "fraction_response_elongated": 0.10823170731707317,
+ "major_axis_angle_deg_median_where_elongated": 12.171423337954817
+}
