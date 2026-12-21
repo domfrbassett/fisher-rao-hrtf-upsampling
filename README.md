@@ -112,8 +112,16 @@ python scripts/airm_decomposition.py
 python scripts/write_tables.py              # -> paper/tables/
 python scripts/plot_summary_figures.py      # -> paper/figures/ (AIRM, observer, metric figures)
 python scripts/plot_ellipse_figures.py      # -> paper/figures/ellipse_comparison.png
+python scripts/matched_observer.py          # -> matched_observer.npz (needs reference_cues.npz, step 3)
 python scripts/response_shape.py           # -> response_covariance_shape.json (needs the tensor files)
 ```
+
+`matched_observer.py` simulates the localisation observer's decision and response stages (MAP, 11.5 deg prior,
+14 deg sensorimotor scatter) on the reference tensor's own cue field and noise, at the 96 directions of the
+ellipse figure; `response_shape.py` reports the axis ratio of its responses beside that of the evaluation's
+observer. It is the vectorised form of `run_evaluation("observer", ids, name)` (`matlab/run_matched_observer.m`),
+which calls the AMT model itself (about 13 minutes per subject); `response_shape.py` compares the two for
+subject 10, whose MATLAB output is stored in `results/audits/matched_observer_matlab_subject_0010.mat`.
 
 `python scripts/plot_macadam_ellipses.py` draws Fig. 1b, MacAdam's (1942) colour-matching ellipses, from
 the parameters in `scripts/data/macadam1942_pgn.csv` (Wyszecki and Fielder 1971, Table III) and the CIE 1931

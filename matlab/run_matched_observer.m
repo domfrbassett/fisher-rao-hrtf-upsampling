@@ -7,11 +7,9 @@ function run_matched_observer(cfg)
 % evaluate_fisher_tensor_airm), evaluated on a Fibonacci grid of 45,000
 % directions (0.9 deg spacing) above the lowest measured elevation, with
 % sigma_spectral = cfg.sigmaMon, sigma_ild = cfg.sigmaILD and
-% sigma_itd = cfg.sigmaITD. Two observers are simulated at the 96 directions
-% of the ellipse figure, 300 MAP responses each:
-%   matched  uniform prior, no sensorimotor scatter
-%   full     prior 11.5 deg and sensorimotor scatter 14 deg
-% Responses are mapped to the local tangent basis of the target with the
+% sigma_itd = cfg.sigmaITD. At the 96 directions of the ellipse figure, 300
+% responses per direction are simulated with the toolbox's default prior
+% (11.5 deg) and sensorimotor scatter (14 deg) and MAP decision. Responses are mapped to the local tangent basis of the target with the
 % spherical log map; the covariance uses local responses (great-circle error
 % < 45 deg). The Fisher tensor of the same fit at the same directions is
 % stored with them.
@@ -22,8 +20,7 @@ function run_matched_observer(cfg)
     nExperiments = 300;
     experimentsPerBatch = 5;
     gridSize = 45000;
-    stages = struct("name", {"matched", "full"}, ...
-        "sigmaPrior", {[], 11.5}, "sigmaMotor", {[], 14});
+    stages = struct("name", "full", "sigmaPrior", 11.5, "sigmaMotor", 14);
 
     configure_toolbox_paths(cfg);
     cleanup = activate_barumerli_compatibility(cfg); %#ok<NASGU>

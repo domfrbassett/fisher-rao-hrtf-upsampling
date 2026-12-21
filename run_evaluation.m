@@ -38,8 +38,8 @@ function run_evaluation(phase, subjectIds, resultsName, methodName)
 %                                         at the directions of the ellipse figure
 %                                         (matlab/run_matched_observer.m) ->
 %                                         results/<name> (default
-%                                         matched_observer); read by
-%                                         scripts/response_shape.py
+%                                         matched_observer); checks
+%                                         scripts/matched_observer.py
 %
 % The "fisher" and "perceptual" phases write to the same results folder and
 % both resume from the checkpoint, so either can be interrupted and rerun.

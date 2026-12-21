@@ -44,6 +44,8 @@ results/**/*.npz
 results/evaluation_*/
 # Small inputs needed to reproduce the reported figures
 !results/audits/barumerli_response_covariance_16k.mat
+!results/audits/matched_observer_matlab_subject_0010.mat
+!results/evaluation/analysis/matched_observer.npz
 !results/evaluation/analysis/median_reference_tensors.npz
 
 # ML comparator cloned repositories and work products

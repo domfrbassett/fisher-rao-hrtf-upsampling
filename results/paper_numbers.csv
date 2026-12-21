@@ -211,10 +211,11 @@ V-F,"(\(3.9^\circ\) and \(5.2^\circ\) at \(N=19\), against \(6.0^\circ\))",6.0,5
 V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.22,1.2241,"thresholds_summary.csv H(0,0), HRIR-Former N=19",True,True
 V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.12,1.12259,"thresholds_summary.csv H(0,0), HRIR-Former N=5",True,True
 V-F,"(\(1.22^\circ\) and \(1.12^\circ\) at \(N=19\) and \(N=5\), against \(1.69^\circ\))",1.69,1.68562,"thresholds_summary.csv Measured H(0,0)",True,True
-IV,Over the 41 subjects and the 96 directions shown,41,41,response_covariance_shape.json subjects,True,True
-IV,Over the 41 subjects and the 96 directions shown,96,96,response_covariance_shape.json directions,True,True
+IV,Over the 41 subjects and 96 directions (24 azimuths,41,41,response_covariance_shape.json subjects,True,True
+IV,Over the 41 subjects and 96 directions (24 azimuths,96,96,response_covariance_shape.json directions,True,True
 IV,close to circular (median axis ratio 1.10),1.10,1.09758,response_covariance_shape.json response_axis_ratio_median,True,True
 IV,are elongated (median 2.05),2.05,2.0474,response_covariance_shape.json bound_axis_ratio_median,True,True
+IV,also give near-circular responses (median axis ratio 1.08),1.08,1.08468,response_covariance_shape.json same_cue_observer response_axis_ratio median,True,True
 IV,"(axis ratio above 1.2, 11\% of cases)",1.2,1.2,response_covariance_shape.json elongated_threshold,True,True
 IV,"(axis ratio above 1.2, 11\% of cases)",11,10.8232,response_covariance_shape.json fraction_response_elongated,True,True
 IV,their major axis lies a median \(12^\circ\) from that of the bound,12,12.1714,response_covariance_shape.json major_axis_angle_deg_median_where_elongated,True,True

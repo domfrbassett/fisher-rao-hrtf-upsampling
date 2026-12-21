@@ -353,11 +353,13 @@ def entries():
 
     # response covariance against the bound (response_covariance_shape.json)
     rs = json.loads((AN / "response_covariance_shape.json").read_text())
-    t = "Over the 41 subjects and the 96 directions shown"
+    t = "Over the 41 subjects and 96 directions (24 azimuths"
     add("IV", t, "41", rs["subjects"], "response_covariance_shape.json subjects")
     add("IV", t, "96", rs["directions"], "response_covariance_shape.json directions")
     add("IV", "close to circular (median axis ratio 1.10)", "1.10", rs["response_axis_ratio_median"], "response_covariance_shape.json response_axis_ratio_median")
     add("IV", "are elongated (median 2.05)", "2.05", rs["bound_axis_ratio_median"], "response_covariance_shape.json bound_axis_ratio_median")
+    add("IV", "also give near-circular responses (median axis ratio 1.08)", "1.08",
+        rs["same_cue_observer"]["response_axis_ratio"]["median"], "response_covariance_shape.json same_cue_observer response_axis_ratio median")
     t = "(axis ratio above 1.2, 11\\% of cases)"
     add("IV", t, "1.2", rs["elongated_threshold"], "response_covariance_shape.json elongated_threshold")
     add("IV", t, "11", 100 * rs["fraction_response_elongated"], "response_covariance_shape.json fraction_response_elongated")

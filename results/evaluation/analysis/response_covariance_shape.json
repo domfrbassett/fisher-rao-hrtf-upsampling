@@ -14,5 +14,33 @@
  ],
  "elongated_threshold": 1.2,
  "fraction_response_elongated": 0.10823170731707317,
- "major_axis_angle_deg_median_where_elongated": 12.171423337954817
+ "major_axis_angle_deg_median_where_elongated": 12.171423337954817,
+ "same_cue_observer": {
+  "subjects": 41,
+  "cases": 3936,
+  "fisher_tensor_relative_difference_from_reference_files": 3.7753770274290485e-08,
+  "response_axis_ratio": {
+   "median": 1.084681589450498,
+   "iqr": [
+    1.053671009771451,
+    1.124462186540152
+   ]
+  },
+  "subject_10_sd_ratio_python_over_matlab": {
+   "minor": {
+    "median": 0.9887105706900667,
+    "iqr": [
+     0.9571026262020038,
+     1.0188927116651485
+    ]
+   },
+   "major": {
+    "median": 1.0127907320998228,
+    "iqr": [
+     0.9763128774578049,
+     1.0461573995334845
+    ]
+   }
+  }
+ }
 }
